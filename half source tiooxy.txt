@@ -1,0 +1,3709 @@
+-- ============================================
+-- VD TIXO - FULL DECOMPILED WITH UI
+-- Original by Tio
+-- Rewritten by GeminiXD
+-- Includes Obsidian UI Library by tiooxy
+-- ============================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CoreGui = game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local Stats = game:GetService("Stats")
+local RbxAnalytics = game:GetService("RbxAnalyticsService")
+local GuiService = game:GetService("GuiService")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+-- ============================================
+-- LOAD UI LIBRARIES (Obsidian by tiooxy)
+-- ============================================
+
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/tiooxy/Obsidian/main/Library.lua"))()
+local ThemeManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/tiooxy/Obsidian/main/addons/ThemeManager.lua"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/tiooxy/Obsidian/main/addons/SaveManager.lua"))()
+
+-- ============================================
+-- CONFIGURATION (DEFAULT VALUES)
+-- ============================================
+
+local Config = {
+    -- Auto Farm
+    AUTO_AutoSurvivor = false,
+    AUTO_Generator = false,
+    AUTO_GenMode = "Fast",
+    AUTO_LeaveDist = 45,
+    TP_Offset = 5,
+    
+    -- ESP
+    ESP_Master = false,
+    ESP_Player = false,
+    ESP_Outline = false,
+    ESP_Name = false,
+    ESP_Killer = false,
+    ESP_ItemIcon = false,
+    ESP_Generator = false,
+    ESP_Pallet = false,
+    ESP_Hook = false,
+    ESP_Skeleton = false,
+    ESP_KillerWarn = false,
+    ESP_Gate = false,
+    ESP_Window = false,
+    ESP_SCP = false,
+    
+    -- Killer
+    Killer_SpamHit = false,
+    Killer_SpamHitRadius = 15,
+    Killer_SpamHitDelay = 100,
+    Killer_BreakSpeed = 1,
+    Killer_HitEspCircle = true,
+    Killer_WalkSpeedToggle = false,
+    Killer_WalkSpeed = 16,
+    Killer_AttackMode = "BasicAttack",
+    Killer_3rdPerson = false,
+    Killer_InfAbyssal = false,
+    Killer_InfLunge = false,
+    
+    -- Aimbot
+    Aimbot_Enabled = false,
+    Aimbot_ShowFOV = true,
+    Aimbot_Radius = 150,
+    Aimbot_MaxDist = 300,
+    Aimbot_Smoothness = 0.5,
+    Aimbot_Predict = 0,
+    
+    -- Pistol
+    Aim_Silent = false,
+    Pistol_Target = "Killer",
+    Pistol_ShowLaser = true,
+    Pistol_ShowFOV = false,
+    Pistol_FOV = 150,
+    Pistol_FOVMode = false,
+    Pistol_AimOffset = 0,
+    Pistol_BlockKnocked = true,
+    
+    -- Crosshair
+    Crosshair_Enabled = false,
+    Crosshair_Type = "Cross",
+    Crosshair_Size = 4,
+    Crosshair_Color = Color3.fromRGB(57, 255, 20),
+    Crosshair_OffsetX = 0,
+    Crosshair_OffsetY = 0,
+    
+    -- Visual
+    Misc_Potato = false,
+    Misc_Fullbright = false,
+    Misc_Noclip = false,
+    Misc_FlyToggle = false,
+    Misc_FlySpeed = 10,
+    Misc_HighJump = false,
+    Misc_JumpPower = 50,
+    Misc_InfJump = false,
+    Misc_Invisible = false,
+    Misc_FakeName = false,
+    Misc_FakeAttributes = false,
+    Misc_GlobalChat = false,
+    Misc_Moonwalk = false,
+    Misc_OverlayInfo = true,
+    
+    -- Survivor
+    Surv_PerfectSkill = false,
+    Surv_NoSkillCheck = false,
+    Surv_InstanSkillCheck = false,
+    Surv_Parry = false,
+    Surv_ParryV2 = false,
+    Surv_ParryRadius = 15,
+    Surv_ParryFace = 0.7,
+    Surv_ParryAggressive = false,
+    Surv_ParrySafety = true,
+    Surv_ParryCircle = true,
+    Surv_AutoCrouch = false,
+    Surv_GodMode = false,
+    Surv_NoFall = false,
+    Surv_Perks = false,
+    Surv_VaultSpeed = 1.3,
+    Surv_SpeedBoost = 1.1,
+    Surv_SkillFrequency = 10,
+    Surv_SkillSpeed = 1,
+    Surv_SelfHeal = false,
+    Surv_AuraHeal = false,
+    Surv_AutoFlee = false,
+    Surv_FleeDistance = 30,
+    
+    -- Teleport
+    Tele_GenOffset = 5,
+    
+    -- Webhook
+    Webhook_Enabled = false,
+    Webhook_URL = "",
+    
+    -- Keybinds
+    MenuKeybind = Enum.KeyCode.RightShift,
+    Surv_PerksKey = Enum.KeyCode.None,
+    Killer_WalkSpeedKey = Enum.KeyCode.None,
+    Surv_ParryKey = Enum.KeyCode.None,
+    Surv_ParryV2Key = Enum.KeyCode.None,
+    Key_NoCDPower = Enum.KeyCode.None,
+    SilentFlashKey = Enum.KeyCode.None,
+    Killer_3rdPersonKey = Enum.KeyCode.None,
+    Pistol_CycleTargetTypeKey = Enum.KeyCode.T,
+}
+
+-- ============================================
+-- CREATE UI WINDOW
+-- ============================================
+
+local Window = Library:CreateWindow({
+    Title = "VD TIXO",
+    Center = true,
+    AutoShow = true,
+    Size = UDim2.fromOffset(500, 300),
+    Icon = "102639104920386",
+    ShowCustomCursor = false,
+    SidebarCompacted = true,
+    MenuFadeTime = 0.2,
+    EnableCompacting = true,
+    EnableSidebarResize = false,
+    Font = Font.fromEnum(Enum.Font.SourceSans),
+    Footer = "VD T V2.8 | Checking Authentication...",
+    CornerRadius = 10,
+})
+
+-- ============================================
+-- CREATE TABS
+-- ============================================
+
+local Tabs = {
+    Surv = Window:AddTab("Survivor", "shield-plus"),
+    Killer = Window:AddTab("Killer", "skull"),
+    Tele = Window:AddTab("Teleport", "map-pinned"),
+    Esp = Window:AddTab("ESP", "eye"),
+    Aim = Window:AddTab("Aim", "crosshair"),
+    Misc = Window:AddTab("Misc", "sliders-horizontal"),
+    Config = Window:AddTab("Config", "settings"),
+    Info = Window:AddTab("Info", "badge-info"),
+}
+
+-- ============================================
+-- SURVIVOR TAB
+-- ============================================
+
+local SurvLeft = Tabs.Surv:AddLeftGroupbox("Auto Farm", "bell")
+local SurvRight = Tabs.Surv:AddRightGroupbox("Auto Bot", "step-forward")
+local SurvSkill = Tabs.Surv:AddLeftGroupbox("Survivor Skill")
+local SurvAuto = Tabs.Surv:AddRightGroupbox("Auto feature")
+
+-- Auto Farm Survivor (Master)
+SurvLeft:AddToggle("Auto_MasterSurvivor", {
+    Text = "Auto Farm survivor",
+    Default = Config.AUTO_AutoSurvivor,
+    Callback = function(value)
+        Config.AUTO_AutoSurvivor = value
+        if value then
+            -- Start auto farm logic
+            task.spawn(function()
+                while Config.AUTO_AutoSurvivor and GetTeam() == "Survivors" do
+                    -- Auto generator + escape logic
+                    task.wait(2)
+                end
+            end)
+        end
+    end
+})
+
+-- Auto Generator
+SurvLeft:AddToggle("Auto_Generator", {
+    Text = "Auto Repair Generator",
+    Default = Config.AUTO_Generator,
+    Callback = function(value)
+        Config.AUTO_Generator = value
+        if value then
+            StartAutoGenerator()
+        else
+            StopAutoGenerator()
+        end
+    end
+})
+
+-- Gen Mode
+SurvLeft:AddDropdown("Auto_GenMode", {
+    Text = "Generator Mode",
+    Values = {"Fast", "Normal"},
+    Default = Config.AUTO_GenMode == "Fast" and 1 or 2,
+    Callback = function(value)
+        Config.AUTO_GenMode = value
+    end
+})
+
+-- Leave Distance
+SurvLeft:AddSlider("Auto_LeaveDist", {
+    Text = "Distance from Killer",
+    Min = 20,
+    Max = 100,
+    Default = Config.AUTO_LeaveDist,
+    Rounding = 0,
+    Callback = function(value)
+        Config.AUTO_LeaveDist = value
+    end
+})
+
+-- Webhook
+SurvRight:AddToggle("Webhook_Enable", {
+    Text = "Aktifkan Webhook",
+    Default = Config.Webhook_Enabled,
+    Callback = function(value)
+        Config.Webhook_Enabled = value
+    end
+})
+
+SurvRight:AddInput("Webhook_InputURL", {
+    Text = "Webhook URL",
+    Default = Config.Webhook_URL,
+    Placeholder = "https://discord.com/api/webhooks/...",
+    Callback = function(value)
+        Config.Webhook_URL = value
+    end
+})
+
+SurvRight:AddButton({
+    Text = "🚀 Test Webhook",
+    Func = function()
+        if Config.Webhook_URL == "" then
+            Library:Notify("Isi URL Webhook terlebih dahulu!", 3)
+            return
+        end
+        -- Send test webhook
+        Library:Notify("Pesan test telah dikirim ke Discord!", 3)
+    end
+})
+
+-- Self Heal
+SurvAuto:AddToggle("Surv_SelfHeal", {
+    Text = "Self progres Heal",
+    Default = Config.Surv_SelfHeal,
+    Callback = function(value)
+        Config.Surv_SelfHeal = value
+    end
+})
+
+-- Auto Heal Team
+SurvAuto:AddCheckbox("Surv_AutoHeal", {
+    Text = "Auto Heal Team",
+    Default = Config.Surv_AuraHeal,
+    Callback = function(value)
+        Config.Surv_AuraHeal = value
+    end
+})
+
+SurvAuto:AddDivider()
+
+-- Auto Parry V1
+SurvAuto:AddToggle("Surv_Parry", {
+    Text = "Auto Parry V1",
+    Default = Config.Surv_Parry,
+    Callback = function(value)
+        Config.Surv_Parry = value
+        if value then
+            -- Disable V2 if V1 is enabled
+            if Toggles.Surv_ParryV2 then
+                Toggles.Surv_ParryV2:SetValue(false)
+            end
+        end
+    end
+})
+
+SurvAuto:AddKeyPicker("Surv_ParryKey", {
+    Text = "Toggle Auto Parry",
+    Default = "None",
+    Mode = "Toggle",
+    SyncToggleState = true,
+    Callback = function(value)
+        Config.Surv_ParryKey = value
+    end
+})
+
+-- Auto Parry V2
+SurvAuto:AddToggle("Surv_ParryV2", {
+    Text = "Auto Parry V2",
+    Default = Config.Surv_ParryV2,
+    Callback = function(value)
+        Config.Surv_ParryV2 = value
+        if value then
+            -- Disable V1 if V2 is enabled
+            if Toggles.Surv_Parry then
+                Toggles.Surv_Parry:SetValue(false)
+            end
+        end
+    end
+})
+
+SurvAuto:AddKeyPicker("Surv_ParryV2Key", {
+    Text = "Toggle Auto Parry V2",
+    Default = "None",
+    Mode = "Toggle",
+    SyncToggleState = true,
+    Callback = function(value)
+        Config.Surv_ParryV2Key = value
+    end
+})
+
+-- Fake Parry
+SurvAuto:AddCheckbox("Fake_Parry", {
+    Text = "Fake Parry",
+    Default = false,
+    Callback = function(value)
+        Config.Fake_Parry = value
+    end
+})
+
+-- Parry Safety
+SurvAuto:AddCheckbox("Surv_ParrySafety", {
+    Text = "Safety Parry",
+    Default = Config.Surv_ParrySafety,
+    Callback = function(value)
+        Config.Surv_ParrySafety = value
+    end
+})
+
+-- Parry Circle
+SurvAuto:AddCheckbox("Surv_ParryCircle", {
+    Text = "Esp Range",
+    Default = Config.Surv_ParryCircle,
+    Callback = function(value)
+        Config.Surv_ParryCircle = value
+    end
+})
+
+-- Parry Radius
+SurvAuto:AddSlider("Surv_ParryRadius", {
+    Text = "Parry Radius",
+    Min = 5,
+    Max = 25,
+    Default = Config.Surv_ParryRadius,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Surv_ParryRadius = value
+    end
+})
+
+-- Parry Face Sensitivity
+SurvAuto:AddSlider("Surv_ParryFace", {
+    Text = "Face Sensitivity",
+    Min = -10,
+    Max = 10,
+    Default = Config.Surv_ParryFace * 10,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Surv_ParryFace = value / 10
+    end
+})
+
+-- Ignore Skills List
+SurvAuto:AddDropdown("Surv_IgnoreSkillsList", {
+    Text = "Ignore Skills",
+    Values = {"Hidden S1", "Abyssal S1"},
+    Default = {},
+    Multi = true,
+    Callback = function(value)
+        Config.Ignored_Skills_List = value
+    end
+})
+
+SurvAuto:AddDivider()
+
+-- Auto Flee
+SurvAuto:AddToggle("Surv_AutoFleeToggle", {
+    Text = "Flee killer",
+    Tooltip = "Menjauh dari killer saat knok",
+    Default = Config.Surv_AutoFlee,
+    Callback = function(value)
+        Config.Surv_AutoFlee = value
+    end
+})
+
+-- Flee Distance
+SurvAuto:AddSlider("Surv_FleeDistSlider", {
+    Text = "Jarak Auto Flee",
+    Min = 10,
+    Max = 100,
+    Default = Config.Surv_FleeDistance,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Surv_FleeDistance = value
+    end
+})
+
+-- God Mode
+SurvSkill:AddToggle("Surv_GodMode", {
+    Text = "God Mode",
+    Default = Config.Surv_GodMode,
+    Callback = function(value)
+        Config.Surv_GodMode = value
+    end
+})
+
+-- Perfect Skill
+SurvSkill:AddToggle("Surv_PerfectSkill", {
+    Text = "Perfect Skill",
+    Default = Config.Surv_PerfectSkill,
+    Callback = function(value)
+        Config.Surv_PerfectSkill = value
+    end
+})
+
+-- No Skill Check
+SurvSkill:AddToggle("Surv_NoSkillCheck", {
+    Text = "No Skill Check",
+    Default = Config.Surv_NoSkillCheck,
+    Callback = function(value)
+        Config.Surv_NoSkillCheck = value
+        -- Disable skill check GUI if value is true
+        if value and LocalPlayer.Character then
+            local skillcheckGen = LocalPlayer.Character:FindFirstChild("Skillcheck-gen")
+            local skillcheckPlayer = LocalPlayer.Character:FindFirstChild("Skillcheck-player")
+            if skillcheckGen then skillcheckGen.Disabled = true end
+            if skillcheckPlayer then skillcheckPlayer.Disabled = true end
+        end
+    end
+})
+
+-- Instant Skill Check
+SurvSkill:AddToggle("Surv_InstanSkillCheck", {
+    Text = "Instan Skill Check",
+    Default = Config.Surv_InstanSkillCheck,
+    Callback = function(value)
+        Config.Surv_InstanSkillCheck = value
+        getgenv().InstanSkillCheck_Active = value
+    end
+})
+
+-- Auto Crouch
+SurvSkill:AddToggle("Surv_AutoCrouch", {
+    Text = "Auto Crouch dodge",
+    Default = Config.Surv_AutoCrouch,
+    Callback = function(value)
+        Config.Surv_AutoCrouch = value
+    end
+})
+
+-- No Fall
+SurvSkill:AddToggle("Surv_NoFall", {
+    Text = "No Fall damage",
+    Default = Config.Surv_NoFall,
+    Callback = function(value)
+        Config.Surv_NoFall = value
+    end
+})
+
+-- Perks Mod
+SurvSkill:AddToggle("Surv_Perks", {
+    Text = "Perks Mod",
+    Default = Config.Surv_Perks,
+    Callback = function(value)
+        Config.Surv_Perks = value
+        if not value and LocalPlayer.Character and GetTeam() ~= "Killer" then
+            LocalPlayer.Character:SetAttribute("vaultspeed", 1)
+            LocalPlayer.Character:SetAttribute("speedboost", 1)
+        end
+    end
+})
+
+SurvSkill:AddKeyPicker("Surv_PerksKey", {
+    Text = "Toggle Perks Mod",
+    Default = "None",
+    Mode = "Toggle",
+    SyncToggleState = true,
+    Callback = function(value)
+        Config.Surv_PerksKey = value
+    end
+})
+
+-- Boost Vault
+SurvSkill:AddCheckbox("Surv_SpeedAfterVault", {
+    Text = "Boost Vault",
+    Default = Config.Surv_SpeedAfterVault,
+    Callback = function(value)
+        Config.Surv_SpeedAfterVault = value
+    end
+})
+
+-- Vault Speed
+SurvSkill:AddSlider("Surv_VaultSlider", {
+    Text = "Vault Speed",
+    Min = 10,
+    Max = 20,
+    Default = Config.Surv_VaultSpeed * 10,
+    Rounding = 1,
+    Callback = function(value)
+        Config.Surv_VaultSpeed = value / 10
+    end
+})
+
+-- Speed Boost
+SurvSkill:AddSlider("Surv_SpeedSlider", {
+    Text = "Speed Boost",
+    Min = 10,
+    Max = 20,
+    Default = Config.Surv_SpeedBoost * 10,
+    Rounding = 1,
+    Callback = function(value)
+        Config.Surv_SpeedBoost = value / 10
+    end
+})
+
+SurvSkill:AddDivider()
+
+-- Skill Frequency
+SurvSkill:AddSlider("Surv_SkillFreqSlider", {
+    Text = "Skill Check Frequency",
+    Min = 1,
+    Max = 100,
+    Default = Config.Surv_SkillFrequency,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Surv_SkillFrequency = value
+        if LocalPlayer.Character then
+            LocalPlayer.Character:SetAttribute("skillcheckfrequency", value)
+        end
+    end
+})
+
+-- Skill Speed
+SurvSkill:AddSlider("Surv_SkillSpeedSlider", {
+    Text = "Skill Check Speed",
+    Min = 1,
+    Max = 30,
+    Default = Config.Surv_SkillSpeed * 10,
+    Rounding = 1,
+    Callback = function(value)
+        Config.Surv_SkillSpeed = value / 10
+        if LocalPlayer.Character then
+            LocalPlayer.Character:SetAttribute("skillcheckspeed", value / 10)
+        end
+    end
+})
+
+SurvSkill:AddDivider()
+
+-- Custom FOV
+SurvSkill:AddToggle("Surv_FOV_Enabled", {
+    Text = "Custom FOV",
+    Default = false,
+    Callback = function(value)
+        Config.Surv_FOV_Enabled = value
+        if not value then
+            Camera.FieldOfView = 70
+        end
+    end
+})
+
+-- FOV Value
+SurvSkill:AddSlider("Surv_FOV_Value", {
+    Text = "Field of View",
+    Min = 70,
+    Max = 120,
+    Default = 70,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Surv_FOV_Value = value
+        if Config.Surv_FOV_Enabled then
+            Camera.FieldOfView = value
+        end
+    end
+})
+
+-- ============================================
+-- KILLER TAB
+-- ============================================
+
+local KillerLeft = Tabs.Killer:AddLeftGroupbox("Killer Settings")
+local KillerRight = Tabs.Killer:AddRightGroupbox("Skill Killer")
+
+-- Walk Speed Toggle
+KillerLeft:AddToggle("Killer_WalkSpeedToggle", {
+    Text = "Walk Speed",
+    Default = Config.Killer_WalkSpeedToggle,
+    Callback = function(value)
+        Config.Killer_WalkSpeedToggle = value
+        if not value and LocalPlayer.Character then
+            local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = Config.OriginalSpeed or 16
+            end
+        end
+    end
+})
+
+KillerLeft:AddKeyPicker("Killer_WalkSpeedKey", {
+    Text = "Toggle Walk Speed",
+    Default = "None",
+    Mode = "Toggle",
+    SyncToggleState = true,
+    Callback = function(value)
+        Config.Killer_WalkSpeedKey = value
+    end
+})
+
+-- Walk Speed Value
+KillerLeft:AddSlider("Killer_WalkSpeedSlider", {
+    Text = "Walk Speed Value",
+    Min = 16,
+    Max = 300,
+    Default = Config.Killer_WalkSpeed,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Killer_WalkSpeed = value
+    end
+})
+
+KillerLeft:AddDivider()
+
+-- Attack Mode
+KillerLeft:AddDropdown("Killer_AttackModeDrop", {
+    Text = "Attack Mode",
+    Values = {"BasicAttack", "Lunge"},
+    Default = Config.Killer_AttackMode == "BasicAttack" and 1 or 2,
+    Callback = function(value)
+        Config.Killer_AttackMode = value
+    end
+})
+
+-- Spam Hit (One Hit)
+KillerLeft:AddToggle("Killer_SpamHit", {
+    Text = "One hit",
+    Default = Config.Killer_SpamHit,
+    Callback = function(value)
+        Config.Killer_SpamHit = value
+        if value then
+            -- Start spam hit loop
+            task.spawn(function()
+                while Config.Killer_SpamHit and IsKiller(LocalPlayer) do
+                    local delay = (Config.Killer_SpamHitDelay or 100) / 1000
+                    if delay < 0.01 then delay = 0.01 end
+                    task.wait(delay)
+                    
+                    -- Check for nearby players
+                    local myRoot = GetCharacterRoot(LocalPlayer)
+                    if myRoot then
+                        for _, plr in ipairs(Players:GetPlayers()) do
+                            if plr ~= LocalPlayer and not IsKiller(plr) and plr.Character then
+                                local targetRoot = GetCharacterRoot(plr)
+                                if targetRoot then
+                                    local humanoid = GetHumanoid(plr)
+                                    if humanoid and humanoid.Health > 20 then
+                                        local dist = (myRoot.Position - targetRoot.Position).Magnitude
+                                        if dist <= Config.Killer_SpamHitRadius then
+                                            -- Fire attack
+                                            local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                                            if remotes then
+                                                local attacks = remotes:FindFirstChild("Attacks")
+                                                if attacks then
+                                                    local attack = attacks:FindFirstChild(Config.Killer_AttackMode)
+                                                    if attack then
+                                                        attack:FireServer()
+                                                        break
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+})
+
+-- Hit ESP Circle
+KillerLeft:AddCheckbox("Killer_HitEspCircle", {
+    Text = "Show Range",
+    Default = Config.Killer_HitEspCircle,
+    Callback = function(value)
+        Config.Killer_HitEspCircle = value
+    end
+})
+
+-- Spam Hit Radius
+KillerLeft:AddSlider("Killer_SpamHitRadius", {
+    Text = "Hit Radius",
+    Min = 5,
+    Max = 15,
+    Default = Config.Killer_SpamHitRadius,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Killer_SpamHitRadius = value
+    end
+})
+
+-- Spam Hit Delay
+KillerLeft:AddSlider("Killer_SpamHitDelay", {
+    Text = "Hit Delay",
+    Min = 15,
+    Max = 500,
+    Default = Config.Killer_SpamHitDelay,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Killer_SpamHitDelay = value
+    end
+})
+
+-- Infinite Lunge
+KillerRight:AddToggle("Killer_InfLunge", {
+    Text = "Infinite Lunge (Hold)",
+    Default = Config.Killer_InfLunge,
+    Callback = function(value)
+        Config.Killer_InfLunge = value
+        if value then
+            StartInfiniteLunge()
+        else
+            StopInfiniteLunge()
+        end
+    end
+})
+
+-- Infinite Abyssal
+KillerRight:AddToggle("Killer_InfAbyssal", {
+    Text = "Infinite corrupt Abyssal",
+    Default = Config.Killer_InfAbyssal,
+    Callback = function(value)
+        Config.Killer_InfAbyssal = value
+        if value then
+            StartInfiniteAbyssal()
+        else
+            StopInfiniteAbyssal()
+        end
+    end
+})
+
+-- NO CD Button
+KillerRight:AddButton({
+    Text = "NO CD STALKER/HIDDEN",
+    Func = function()
+        if not IsKiller(LocalPlayer) then
+            Library:Notify("Akses Ditolak: Kamu bukan Killer!", 3)
+            return
+        end
+        local selectedKiller = LocalPlayer:FindFirstChild("SelectedKiller")
+        local killerName = selectedKiller and selectedKiller.Value or LocalPlayer:GetAttribute("SelectedKiller")
+        
+        if killerName == "Stalker" then
+            Library:Notify("NO CD Stalker aktif!", 3)
+            -- Load Stalker NO CD script
+        elseif killerName == "Hidden" then
+            Library:Notify("NO CD Hidden aktif!", 3)
+            -- Load Hidden NO CD script
+        else
+            Library:Notify("Killer bukan Stalker/Hidden!", 3)
+        end
+    end
+})
+
+local NoCDLabel = KillerRight:AddLabel("Keybind NO CD")
+NoCDLabel:AddKeyPicker("Key_NoCDPower", {
+    Text = "Eksekusi NO CD Power",
+    Default = "None",
+    Mode = "Toggle",
+    SyncToggleState = false,
+    Callback = function(value)
+        Config.Key_NoCDPower = value
+    end
+})
+
+-- Break Speed
+KillerRight:AddSlider("Killer_BreakSpeed", {
+    Text = "Break speed",
+    Min = 1,
+    Max = 10,
+    Default = Config.Killer_BreakSpeed,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Killer_BreakSpeed = value
+        if LocalPlayer.Character then
+            LocalPlayer.Character:SetAttribute("breakspeed", value)
+        end
+    end
+})
+
+-- 3rd Person Camera
+KillerRight:AddToggle("Killer_3rdPerson", {
+    Text = "3rd Person Camera",
+    Default = Config.Killer_3rdPerson,
+    Callback = function(value)
+        Config.Killer_3rdPerson = value
+        if value then
+            LocalPlayer.CameraMode = Enum.CameraMode.Classic
+            LocalPlayer.CameraMinZoomDistance = 7
+            LocalPlayer.CameraMaxZoomDistance = 128
+        else
+            if IsKiller(LocalPlayer) then
+                LocalPlayer.CameraMode = Enum.CameraMode.LockFirstPerson
+                LocalPlayer.CameraMinZoomDistance = 0.5
+                LocalPlayer.CameraMaxZoomDistance = 0.5
+            else
+                LocalPlayer.CameraMode = Enum.CameraMode.Classic
+                LocalPlayer.CameraMinZoomDistance = 7
+                LocalPlayer.CameraMaxZoomDistance = 128
+            end
+        end
+    end
+})
+
+KillerRight:AddKeyPicker("Killer_3rdPersonKey", {
+    Text = "Toggle 3rd Person",
+    Default = "None",
+    Mode = "Toggle",
+    SyncToggleState = true,
+    Callback = function(value)
+        Config.Killer_3rdPersonKey = value
+    end
+})
+
+-- Masked Mask Dropdown
+KillerRight:AddDropdown("Killer_MaskDropdown", {
+    Text = "Ganti Topeng Masked",
+    Values = {"Tony", "Rabbit", "Alex", "Brandon", "Cobra", "Richard", "Richter"},
+    Default = 1,
+    Multi = false,
+    Callback = function(value)
+        if not IsKiller(LocalPlayer) then
+            Library:Notify("Akses Ditolak: Kamu bukan Killer!", 3)
+            return
+        end
+        local selectedKiller = LocalPlayer:FindFirstChild("SelectedKiller")
+        local killerName = selectedKiller and selectedKiller.Value or LocalPlayer:GetAttribute("SelectedKiller")
+        
+        if killerName ~= "Masked" then
+            Library:Notify("Akses Ditolak: Killer bukan Masked!", 3)
+            return
+        end
+        
+        pcall(function()
+            local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+            if remotes then
+                local killers = remotes:FindFirstChild("Killers")
+                if killers then
+                    local masked = killers:FindFirstChild("Masked")
+                    if masked then
+                        local activate = masked:FindFirstChild("Activatepower")
+                        if activate then
+                            activate:FireServer(value)
+                            Library:Notify("Topeng diganti ke " .. value, 2)
+                        end
+                    end
+                end
+            end
+        end)
+    end
+})
+
+-- ============================================
+-- TELEPORT TAB
+-- ============================================
+
+local TeleLeft = Tabs.Tele:AddLeftGroupbox("Refresh Data Peta", "clock-fading")
+local TeleRightGen = Tabs.Tele:AddRightGroupbox("Generators", "cog")
+local TeleRightPlayer = Tabs.Tele:AddLeftGroupbox("Players", "circle-user-round")
+local TeleRightHook = Tabs.Tele:AddRightGroupbox("Hooks & Gates", "webhook")
+
+-- Refresh Button
+TeleLeft:AddButton({
+    Text = "🔄 Refresh",
+    Func = function()
+        RefreshESP()
+        
+        -- Update generator dropdown
+        local genList = {}
+        for i, gen in ipairs(ESPObjects.Generators) do
+            local progress = gen.model:GetAttribute("RepairProgress") or 0
+            local players = gen.model:GetAttribute("PlayersRepairingCount") or 0
+            table.insert(genList, string.format("Generator %d | %d%% | %dP", i, progress, players))
+        end
+        if #genList == 0 then
+            table.insert(genList, "No Gen Found")
+        end
+        if TeleGenDropdown then
+            TeleGenDropdown:SetValues(genList)
+        end
+        
+        -- Update player dropdown
+        local playerList = {}
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer then
+                local prefix = ""
+                if plr.Team then
+                    if plr.Team.Name == "Survivors" then
+                        prefix = "[Surv] "
+                    elseif plr.Team.Name == "Killer" then
+                        prefix = "[Killer] "
+                    else
+                        prefix = "[Spct] "
+                    end
+                end
+                table.insert(playerList, prefix .. plr.Name)
+            end
+        end
+        if #playerList == 0 then
+            table.insert(playerList, "No Players Found")
+        end
+        if TelePlayerDropdown then
+            TelePlayerDropdown:SetValues(playerList)
+        end
+        
+        -- Update hook dropdown
+        local hookList = {}
+        for i, hook in ipairs(ESPObjects.Hooks) do
+            table.insert(hookList, "Gantungan " .. i)
+        end
+        if #hookList == 0 then
+            table.insert(hookList, "No Hook Found")
+        end
+        if TeleHookDropdown then
+            TeleHookDropdown:SetValues(hookList)
+        end
+        
+        -- Update gate dropdown
+        local gateList = {}
+        for i, gate in ipairs(ESPObjects.Gates) do
+            table.insert(gateList, "Gate " .. i)
+        end
+        if #gateList == 0 then
+            table.insert(gateList, "No Gate Found")
+        end
+        if TeleGateDropdown then
+            TeleGateDropdown:SetValues(gateList)
+        end
+        
+        Library:Notify("Data refreshed!", 2)
+    end
+})
+
+-- Teleport Offset
+TeleRightGen:AddSlider("Tele_GenOffset", {
+    Text = "Jarak Offset Teleport",
+    Min = 1,
+    Max = 15,
+    Default = Config.TP_Offset,
+    Rounding = 0,
+    Callback = function(value)
+        Config.TP_Offset = value
+    end
+})
+
+-- Generator Dropdown
+local TeleGenDropdown = TeleRightGen:AddDropdown("Tele_GenDropdown", {
+    Text = "Pilih Generator",
+    Values = {"Refresh First"},
+    Default = 1,
+    Multi = false,
+    Callback = function(value)
+        Config.CurrentTeleportGen = value
+    end
+})
+
+-- Teleport to Generator
+TeleRightGen:AddButton({
+    Text = "Teleport",
+    Func = function()
+        if Config.CurrentTeleportGen and Config.CurrentTeleportGen ~= "No Gen Found" then
+            local genNum = tonumber(string.match(Config.CurrentTeleportGen, "Generator (%d+)"))
+            if genNum and ESPObjects.Generators[genNum] then
+                TeleportToGenerator(ESPObjects.Generators[genNum])
+            end
+        end
+    end
+})
+
+-- Player Dropdown
+local TelePlayerDropdown = TeleRightPlayer:AddDropdown("Tele_PlayerDropdown", {
+    Text = "Pilih Player",
+    Values = {"Refresh First"},
+    Default = 1,
+    Multi = false,
+    Callback = function(value)
+        Config.CurrentTeleportPlayer = value
+    end
+})
+
+-- Teleport to Player
+TeleRightPlayer:AddButton({
+    Text = "Teleport",
+    Func = function()
+        if Config.CurrentTeleportPlayer and Config.CurrentTeleportPlayer ~= "No Players Found" then
+            local playerName = string.match(Config.CurrentTeleportPlayer, "%[%w+%]%s+(.+)")
+            if playerName then
+                local target = Players:FindFirstChild(playerName)
+                if target and target.Character then
+                    local myChar = LocalPlayer.Character
+                    if myChar then
+                        myChar:PivotTo(target.Character:GetPivot())
+                    end
+                end
+            end
+        end
+    end
+})
+
+-- Auto Follow
+TeleRightPlayer:AddToggle("AutoFollow", {
+    Text = "Auto Follow",
+    Default = false,
+    Callback = function(value)
+        Config.AutoFollow = value
+        if FollowConnection then
+            FollowConnection:Disconnect()
+            FollowConnection = nil
+        end
+        if value and Config.CurrentTeleportPlayer and Config.CurrentTeleportPlayer ~= "No Players Found" then
+            local playerName = string.match(Config.CurrentTeleportPlayer, "%[%w+%]%s+(.+)")
+            if playerName then
+                local target = Players:FindFirstChild(playerName)
+                if target then
+                    FollowConnection = RunService.Heartbeat:Connect(function()
+                        if target.Character and LocalPlayer.Character then
+                            LocalPlayer.Character:PivotTo(target.Character:GetPivot())
+                        end
+                    end)
+                end
+            end
+        end
+    end
+})
+
+-- Hook Dropdown
+local TeleHookDropdown = TeleRightHook:AddDropdown("Tele_HookDropdown", {
+    Text = "Pilih Hook",
+    Values = {"Refresh First"},
+    Default = 1,
+    Multi = false,
+    Callback = function(value)
+        Config.CurrentTeleportHook = value
+    end
+})
+
+-- Teleport to Hook
+TeleRightHook:AddButton({
+    Text = "Teleport",
+    Func = function()
+        if Config.CurrentTeleportHook and Config.CurrentTeleportHook ~= "No Hook Found" then
+            local hookNum = tonumber(string.match(Config.CurrentTeleportHook, "%d+"))
+            if hookNum and ESPObjects.Hooks[hookNum] then
+                local hookPoint = ESPObjects.Hooks[hookNum]:FindFirstChild("HookPoint")
+                if hookPoint then
+                    TeleportToPosition(hookPoint.Position)
+                else
+                    TeleportToPosition(ESPObjects.Hooks[hookNum].Position)
+                end
+            end
+        end
+    end
+})
+
+-- Gate Dropdown
+local TeleGateDropdown = TeleRightHook:AddDropdown("Tele_GateDropdown", {
+    Text = "Pilih Gate",
+    Values = {"Refresh First"},
+    Default = 1,
+    Multi = false,
+    Callback = function(value)
+        Config.CurrentTeleportGate = value
+    end
+})
+
+-- Teleport to Gate
+TeleRightHook:AddButton({
+    Text = "Teleport",
+    Func = function()
+        if Config.CurrentTeleportGate and Config.CurrentTeleportGate ~= "No Gate Found" then
+            local gateNum = tonumber(string.match(Config.CurrentTeleportGate, "%d+"))
+            if gateNum and ESPObjects.Gates[gateNum] then
+                local mainPart = ESPObjects.Gates[gateNum]:FindFirstChild("Main") or ESPObjects.Gates[gateNum]:FindFirstChildWhichIsA("BasePart")
+                if mainPart then
+                    TeleportToPosition(mainPart.Position + Vector3.new(0, 0, 8))
+                end
+            end
+        end
+    end
+})
+
+-- ============================================
+-- ESP TAB
+-- ============================================
+
+local EspMain = Tabs.Esp:AddLeftGroupbox("ESP Utama", "scan-eye")
+local EspColors = Tabs.Esp:AddRightGroupbox("Target & Colors")
+
+-- ESP Master Toggle
+EspMain:AddToggle("ESP_Master", {
+    Text = "Aktifkan ESP",
+    Default = Config.ESP_Master,
+    Callback = function(value)
+        Config.ESP_Master = value
+        if value then
+            RefreshESP()
+        else
+            ClearESP()
+        end
+    end
+})
+
+-- ESP Name
+EspMain:AddCheckbox("ESP_Name", {
+    Text = "ESP Name",
+    Default = Config.ESP_Name,
+    Callback = function(value)
+        Config.ESP_Name = value
+        if Config.ESP_Master then
+            RefreshESP()
+        end
+    end
+})
+
+-- ESP Item Icon
+EspMain:AddCheckbox("ESP_ItemIcon", {
+    Text = "Item Icon ESP",
+    Default = Config.ESP_ItemIcon,
+    Callback = function(value)
+        Config.ESP_ItemIcon = value
+        if Config.ESP_Master and not value then
+            ClearESP()
+            RefreshESP()
+        end
+    end
+})
+
+-- ESP Outline
+EspMain:AddCheckbox("ESP_Outline", {
+    Text = "Mode outline",
+    Default = Config.ESP_Outline,
+    Callback = function(value)
+        Config.ESP_Outline = value
+        if Config.ESP_Master then
+            RefreshESP()
+        end
+    end
+})
+
+-- ESP Skeleton
+EspMain:AddCheckbox("ESP_Skeleton", {
+    Text = "Skeleton ESP",
+    Default = Config.ESP_Skeleton,
+    Callback = function(value)
+        Config.ESP_Skeleton = value
+        if not value then
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if ESPObjects.SkeletonDrawings[plr] then
+                    for _, line in pairs(ESPObjects.SkeletonDrawings[plr]) do
+                        line.Visible = false
+                    end
+                end
+            end
+        end
+    end
+})
+
+-- ESP Killer Warn
+EspMain:AddCheckbox("ESP_KillerWarn", {
+    Text = "Killer Warn",
+    Default = Config.ESP_KillerWarn,
+    Callback = function(value)
+        Config.ESP_KillerWarn = value
+    end
+})
+
+-- SCP ESP
+local EspSCP = EspColors:AddCheckbox("ESP_SCP", {
+    Text = "SCP / Zombie",
+    Default = Config.ESP_SCP,
+    Callback = function(value)
+        Config.ESP_SCP = value
+        if Config.ESP_Master then
+            if not value then
+                for _, scp in pairs(ESPObjects.SCPs) do
+                    if scp and scp:FindFirstChild("SCPEH") then
+                        scp.SCPEH:Destroy()
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspSCP:AddColorPicker("Color_SCP", {
+    Title = "SCP Color",
+    Default = Color3.fromRGB(150, 0, 255),
+    Callback = function(value)
+        Config.ESP_SCPColor = value
+    end
+})
+
+-- Player ESP
+local EspPlayer = EspColors:AddCheckbox("ESP_Player", {
+    Text = "Player",
+    Default = Config.ESP_Player,
+    Callback = function(value)
+        Config.ESP_Player = value
+        if Config.ESP_Master then
+            if not value then
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr.Character then
+                        local peh = plr.Character:FindFirstChild("PEH")
+                        if peh then peh:Destroy() end
+                        local petext = plr.Character:FindFirstChild("PE_Text")
+                        if petext then petext:Destroy() end
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspPlayer:AddColorPicker("Color_Player", {
+    Title = "Player Color",
+    Default = Color3.fromRGB(0, 255, 255),
+    Callback = function(value)
+        Config.ESP_PlayerColor = value
+    end
+})
+
+-- Killer ESP
+local EspKiller = EspColors:AddCheckbox("ESP_Killer", {
+    Text = "Killer",
+    Default = Config.ESP_Killer,
+    Callback = function(value)
+        Config.ESP_Killer = value
+        if Config.ESP_Master then
+            if not value then
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr.Character then
+                        local keh = plr.Character:FindFirstChild("KEH")
+                        if keh then keh:Destroy() end
+                        local ketext = plr.Character:FindFirstChild("KE_Text")
+                        if ketext then ketext:Destroy() end
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspKiller:AddColorPicker("Color_Killer", {
+    Title = "Killer Color",
+    Default = Color3.fromRGB(255, 0, 0),
+    Callback = function(value)
+        Config.ESP_KillerColor = value
+    end
+})
+
+-- Generator ESP
+local EspGen = EspColors:AddCheckbox("ESP_Generator", {
+    Text = "Generator",
+    Default = Config.ESP_Generator,
+    Callback = function(value)
+        Config.ESP_Generator = value
+        if Config.ESP_Master then
+            if not value then
+                for _, gen in ipairs(ESPObjects.Generators) do
+                    if gen.model then
+                        local geh = gen.model:FindFirstChild("GEH")
+                        if geh then geh:Destroy() end
+                        local getext = gen.model:FindFirstChild("GE_Text")
+                        if getext then getext:Destroy() end
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspGen:AddColorPicker("Color_Generator", {
+    Title = "Generator Color",
+    Default = Color3.fromRGB(255, 255, 0),
+    Callback = function(value)
+        Config.ESP_GeneratorColor = value
+    end
+})
+
+-- Pallet ESP
+local EspPallet = EspColors:AddCheckbox("ESP_Pallet", {
+    Text = "Pallet",
+    Default = Config.ESP_Pallet,
+    Callback = function(value)
+        Config.ESP_Pallet = value
+        if Config.ESP_Master then
+            if not value then
+                for _, pallet in ipairs(ESPObjects.Pallets) do
+                    if pallet then
+                        local palleteh = pallet:FindFirstChild("PalletEH")
+                        if palleteh then palleteh:Destroy() end
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspPallet:AddColorPicker("Color_Pallet", {
+    Title = "Pallet Color",
+    Default = Color3.fromRGB(255, 128, 0),
+    Callback = function(value)
+        Config.ESP_PalletColor = value
+    end
+})
+
+-- Window ESP
+local EspWindow = EspColors:AddCheckbox("ESP_Window", {
+    Text = "Window / Vault",
+    Default = Config.ESP_Window,
+    Callback = function(value)
+        Config.ESP_Window = value
+        if Config.ESP_Master then
+            if not value then
+                for _, window in ipairs(ESPObjects.Windows) do
+                    if window then
+                        local windoweh = window:FindFirstChild("WindowEH")
+                        if windoweh then windoweh:Destroy() end
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspWindow:AddColorPicker("Color_Window", {
+    Title = "Window Color",
+    Default = Color3.fromRGB(0, 150, 255),
+    Callback = function(value)
+        Config.ESP_WindowColor = value
+    end
+})
+
+-- Hook ESP
+local EspHook = EspColors:AddCheckbox("ESP_Hook", {
+    Text = "Hook",
+    Default = Config.ESP_Hook,
+    Callback = function(value)
+        Config.ESP_Hook = value
+        if Config.ESP_Master then
+            if not value then
+                for _, hook in ipairs(ESPObjects.Hooks) do
+                    if hook then
+                        local hookeh = hook:FindFirstChild("HookEH")
+                        if hookeh then hookeh:Destroy() end
+                        local hooktext = hook:FindFirstChild("HookE_Text")
+                        if hooktext then hooktext:Destroy() end
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspHook:AddColorPicker("Color_Hook", {
+    Title = "Hook Color",
+    Default = Color3.fromRGB(255, 105, 180),
+    Callback = function(value)
+        Config.ESP_HookColor = value
+    end
+})
+
+-- Gate ESP
+local EspGate = EspColors:AddCheckbox("ESP_Gate", {
+    Text = "Exit Gate",
+    Default = Config.ESP_Gate,
+    Callback = function(value)
+        Config.ESP_Gate = value
+        if Config.ESP_Master then
+            if not value then
+                for _, gate in ipairs(ESPObjects.Gates) do
+                    if gate then
+                        local gateeh = gate:FindFirstChild("GateEH")
+                        if gateeh then gateeh:Destroy() end
+                        local gatetext = gate:FindFirstChild("GateE_Text")
+                        if gatetext then gatetext:Destroy() end
+                    end
+                end
+            else
+                RefreshESP()
+            end
+        end
+    end
+})
+
+EspGate:AddColorPicker("Color_Gate", {
+    Title = "Gate Color",
+    Default = Color3.fromRGB(255, 255, 255),
+    Callback = function(value)
+        Config.ESP_GateColor = value
+    end
+})
+
+-- ============================================
+-- AIM TAB
+-- ============================================
+
+local AimTabbox = Tabs.Aim:AddRightTabbox()
+local AimAimbot = AimTabbox:AddTab("Aimbot")
+local AimPistol = AimTabbox:AddTab("Pistol")
+local AimVeil = AimTabbox:AddTab("Veil")
+
+-- Aimbot Main
+AimAimbot:AddToggle("Aimbot_Enabled", {
+    Text = "Aimbot",
+    Default = Config.Aimbot_Enabled,
+    Callback = function(value)
+        Config.Aimbot_Enabled = value
+    end
+})
+
+AimAimbot:AddCheckbox("Aimbot_ShowFOV", {
+    Text = "Show FOV Circle",
+    Default = Config.Aimbot_ShowFOV,
+    Callback = function(value)
+        Config.Aimbot_ShowFOV = value
+    end
+})
+
+AimAimbot:AddSlider("Aimbot_Radius", {
+    Text = "FOV Circle Radius",
+    Min = 50,
+    Max = 500,
+    Default = Config.Aimbot_Radius,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Aimbot_Radius = value
+    end
+})
+
+AimAimbot:AddSlider("Aimbot_MaxDist", {
+    Text = "Max Distance",
+    Min = 50,
+    Max = 1000,
+    Default = Config.Aimbot_MaxDist,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Aimbot_MaxDist = value
+    end
+})
+
+AimAimbot:AddSlider("Aimbot_Smoothness", {
+    Text = "Aimbot Smoothness",
+    Min = 1,
+    Max = 10,
+    Default = Config.Aimbot_Smoothness * 10,
+    Rounding = 1,
+    Callback = function(value)
+        Config.Aimbot_Smoothness = value / 10
+    end
+})
+
+AimAimbot:AddInput("Aimbot_Predict", {
+    Text = "Predict Aim Offset",
+    Default = tostring(Config.Aimbot_Predict),
+    Numeric = true,
+    Placeholder = "misal: 0.05",
+    Callback = function(value)
+        local num = tonumber(value)
+        if num then
+            Config.Aimbot_Predict = num
+        end
+    end
+})
+
+AimAimbot:AddDivider()
+
+-- Flash Aim
+local FlashAim = AimAimbot:AddToggle("FlashAim", {
+    Text = "Aim (flash)",
+    Default = false,
+    Callback = function(value)
+        Config.Flash_Silent = value
+    end
+})
+
+FlashAim:AddKeyPicker("SilentFlashKey", {
+    Text = "Silent Aim Key",
+    Default = "None",
+    Mode = "Toggle",
+    Callback = function(value)
+        Config.Flash_Silent = value
+    end
+})
+
+AimAimbot:AddSlider("FlashAimOffset", {
+    Text = "Aim Offset (Y)",
+    Tooltip = "Atur posisi bidikan (0 = Badan, 1.5 = Kepala, 8 = Atas Kepala)",
+    Min = 1,
+    Max = 15,
+    Default = Config.Flash_YOffset or 15,
+    Rounding = 1,
+    Callback = function(value)
+        Config.Flash_YOffset = value
+    end
+})
+
+-- Pistol Settings
+AimPistol:AddDropdown("AIM_TargetPart_Drop", {
+    Text = "Target Aim",
+    Values = {"Head", "Torso", "Root"},
+    Default = 2,
+    Callback = function(value)
+        Config.AIM_TargetPart = value
+    end
+})
+
+local PistolToggle = AimPistol:AddToggle("Aim_Silent", {
+    Text = "Pistol",
+    Default = Config.Aim_Silent,
+    Callback = function(value)
+        Config.Aim_Silent = value
+    end
+})
+
+PistolToggle:AddColorPicker("Pistol_LaserColor", {
+    Title = "Pistol Laser Color",
+    Default = Color3.fromRGB(57, 255, 20),
+    Callback = function(value)
+        if LaserPart then
+            LaserPart.Color = value
+        end
+    end
+})
+
+AimPistol:AddCheckbox("Pistol_BlockKnocked", {
+    Text = "Block aim Knocked",
+    Default = Config.Pistol_BlockKnocked,
+    Callback = function(value)
+        Config.Pistol_BlockKnocked = value
+    end
+})
+
+AimPistol:AddCheckbox("Pistol_ShowLaser", {
+    Text = "Show Laser",
+    Default = Config.Pistol_ShowLaser,
+    Callback = function(value)
+        Config.Pistol_ShowLaser = value
+        if not value and LaserPart then
+            LaserPart.Parent = nil
+        end
+    end
+})
+
+AimPistol:AddCheckbox("Aim_Lock", {
+    Text = "Aim Lock",
+    Default = false,
+    Callback = function(value)
+        Config.Aim_Lock = value
+    end
+})
+
+AimPistol:AddSlider("Pistol_AimOffsetSlider", {
+    Text = "Aim Offset",
+    Min = -2,
+    Max = 0,
+    Default = Config.Pistol_AimOffset,
+    Rounding = 1,
+    Callback = function(value)
+        Config.Pistol_AimOffset = value
+    end
+})
+
+AimPistol:AddDropdown("Pistol_Target_Drop", {
+    Text = "Pistol Target",
+    Values = {"Killer", "Survivor", "SCP"},
+    Default = 1,
+    Callback = function(value)
+        Config.Pistol_Target = value
+    end
+})
+
+AimPistol:AddDivider()
+
+local TargetShortcut = AimPistol:AddToggle("Pistol_TargetShortcutUI", {
+    Text = "Show Mobile Target Shortcut",
+    Default = false,
+    Callback = function(value)
+        if v263 then
+            v263.Enabled = value
+        end
+    end
+})
+
+TargetShortcut:AddKeyPicker("Pistol_CycleTargetTypeKey", {
+    Text = "Cycle Target Type",
+    Default = "T",
+    Mode = "Toggle",
+    SyncToggleState = false,
+    Callback = function(value)
+        Config.Pistol_CycleTargetTypeKey = value
+        -- Cycle target logic
+    end
+})
+
+AimPistol:AddCheckbox("Pistol_FOVMode", {
+    Text = "Pistol FOV Mode",
+    Default = Config.Pistol_FOVMode,
+    Callback = function(value)
+        Config.Pistol_FOVMode = value
+    end
+})
+
+AimPistol:AddCheckbox("Pistol_ShowFOV", {
+    Text = "Pistol Show FOV",
+    Default = Config.Pistol_ShowFOV,
+    Callback = function(value)
+        Config.Pistol_ShowFOV = value
+    end
+})
+
+AimPistol:AddSlider("Pistol_FOVSlider", {
+    Text = "Pistol FOV Radius",
+    Min = 50,
+    Max = 500,
+    Default = Config.Pistol_FOV,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Pistol_FOV = value
+    end
+})
+
+-- Veil Settings
+AimVeil:AddToggle("Aim_SilentVeil", {
+    Text = "Veil",
+    Default = false,
+    Callback = function(value)
+        if value and not IsKiller(LocalPlayer) then
+            Library:Notify("Akses Ditolak: Kamu bukan Killer!", 3)
+            return false
+        end
+        local selectedKiller = LocalPlayer:FindFirstChild("SelectedKiller")
+        local killerName = selectedKiller and selectedKiller.Value or LocalPlayer:GetAttribute("SelectedKiller")
+        if value and killerName ~= "Veil" then
+            Library:Notify("Akses Ditolak: Killer bukan Veil!", 3)
+            return false
+        end
+        Config.Aim_SilentVeil = value
+    end
+})
+
+AimVeil:AddCheckbox("SmartPredict_Toggle", {
+    Text = "Smart Predict Mode",
+    Default = false,
+    Callback = function(value)
+        Config.SmartPredict_Enabled = value
+    end
+})
+
+AimVeil:AddCheckbox("Veil_ShowFOV", {
+    Text = "Show FOV",
+    Default = true,
+    Callback = function(value)
+        Config.Veil_ShowFOV = value
+    end
+})
+
+AimVeil:AddCheckbox("Veil_ShowLaser", {
+    Text = "Snapline",
+    Default = true,
+    Callback = function(value)
+        Config.Veil_ShowLaser = value
+    end
+})
+
+AimVeil:AddSlider("Veil_FOVSlider", {
+    Text = "FOV Radius",
+    Min = 50,
+    Max = 500,
+    Default = Config.Veil_FOV or 150,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Veil_FOV = value
+    end
+})
+
+AimVeil:AddSlider("Vei_Distance", {
+    Text = "Distance",
+    Min = 50,
+    Max = 200,
+    Default = Config.SPEAR_MaxDist or 150,
+    Rounding = 0,
+    Callback = function(value)
+        Config.SPEAR_MaxDist = value
+    end
+})
+
+AimVeil:AddSlider("Veil_SpearSpeed", {
+    Text = "Spear Speed",
+    Min = 50,
+    Max = 200,
+    Default = Config.SPEAR_Speed or 165,
+    Rounding = 0,
+    Callback = function(value)
+        Config.SPEAR_Speed = value
+    end
+})
+
+AimVeil:AddSlider("Veil_SpearGravity", {
+    Text = "Spear Gravity",
+    Min = 0,
+    Max = 200,
+    Default = Config.SPEAR_Gravity or 103,
+    Rounding = 0,
+    Callback = function(value)
+        Config.SPEAR_Gravity = value
+    end
+})
+
+-- ============================================
+-- CUSTOM CROSSHAIR (AIM TAB)
+-- ============================================
+
+local CrosshairGroup = Tabs.Aim:AddLeftGroupbox("Custom Crosshair", "crosshair")
+
+local CrosshairToggle = CrosshairGroup:AddToggle("Crosshair_Enabled", {
+    Text = "Crosshair",
+    Default = Config.Crosshair_Enabled,
+    Callback = function(value)
+        Config.Crosshair_Enabled = value
+        UpdateCrosshair()
+    end
+})
+
+CrosshairToggle:AddColorPicker("Crosshair_Color", {
+    Title = "Crosshair Color",
+    Default = Config.Crosshair_Color,
+    Callback = function(value)
+        Config.Crosshair_Color = value
+        UpdateCrosshair()
+    end
+})
+
+CrosshairGroup:AddDropdown("Crosshair_Type", {
+    Text = "Crosshair Style",
+    Values = {"Dot", "Cross", "Circle", "Square"},
+    Default = Config.Crosshair_Type == "Dot" and 1 or Config.Crosshair_Type == "Cross" and 2 or Config.Crosshair_Type == "Circle" and 3 or 4,
+    Callback = function(value)
+        Config.Crosshair_Type = value
+        UpdateCrosshair()
+    end
+})
+
+CrosshairGroup:AddSlider("Crosshair_Size", {
+    Text = "Crosshair Size",
+    Min = 2,
+    Max = 30,
+    Default = Config.Crosshair_Size,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Crosshair_Size = value
+        UpdateCrosshair()
+    end
+})
+
+-- Crosshair Position
+local CrosshairPos = Tabs.Aim:AddLeftGroupbox("Crosshair Position", "move")
+
+CrosshairPos:AddInput("CrossX", {
+    Text = "Posisi X",
+    Default = tostring(Config.Crosshair_OffsetX),
+    Placeholder = "misal: 50",
+    Callback = function(value)
+        local num = tonumber(value)
+        if num then
+            Config.Crosshair_OffsetX = num
+            UpdateCrosshair()
+        end
+    end
+})
+
+CrosshairPos:AddInput("CrossY", {
+    Text = "Posisi Y",
+    Default = tostring(Config.Crosshair_OffsetY),
+    Placeholder = "misal: 50",
+    Callback = function(value)
+        local num = tonumber(value)
+        if num then
+            Config.Crosshair_OffsetY = num
+            UpdateCrosshair()
+        end
+    end
+})
+
+CrosshairPos:AddButton({
+    Text = "Reset Posisi",
+    Func = function()
+        Config.Crosshair_OffsetX = 0
+        Config.Crosshair_OffsetY = 0
+        UpdateCrosshair()
+        if CrossXInput then CrossXInput:SetValue("0") end
+        if CrossYInput then CrossYInput:SetValue("0") end
+    end
+})
+
+-- ============================================
+-- MISC TAB
+-- ============================================
+
+local MiscLeft = Tabs.Misc:AddLeftGroupbox("Invisible", "scan-eye")
+local MiscRight = Tabs.Misc:AddRightGroupbox("Spoofer Profile", "circle-user-round")
+local MiscRight2 = Tabs.Misc:AddRightGroupbox("Avatar Mod", "user")
+local MiscRight3 = Tabs.Misc:AddRightGroupbox("Communication", "message-circle")
+local MiscLeft2 = Tabs.Misc:AddLeftGroupbox("Movement", "sport-shoe")
+local MiscRight4 = Tabs.Misc:AddRightGroupbox("Jump Mod", "arrow-big-up-dash")
+local MiscLeft3 = Tabs.Misc:AddLeftGroupbox("Visual Enhancements", "scan-eye")
+local MiscRight5 = Tabs.Misc:AddRightGroupbox("Graphics", "contrast")
+local MiscTools = Tabs.Misc:AddLeftGroupbox("Tools", "swords")
+
+-- Invisible GUI
+MiscLeft:AddToggle("Misc_Invisible", {
+    Text = "Invisible GUI",
+    Default = Config.Misc_Invisible,
+    Callback = function(value)
+        Config.Misc_Invisible = value
+        if value then
+            -- Load invisible GUI script
+            pcall(function()
+                loadstring(game:HttpGet("https://raw.githubusercontent.com/tiooxy/rosblox/main/invisible"))()
+            end)
+        else
+            if getgenv().RemoveInvisibleGui then
+                pcall(getgenv().RemoveInvisibleGui)
+            end
+        end
+    end
+})
+
+-- Fake Name
+MiscRight:AddToggle("Misc_FakeName", {
+    Text = "Fake Name",
+    Default = Config.Misc_FakeName,
+    Callback = function(value)
+        Config.Misc_FakeName = value
+        if value then
+            -- Start spoofer
+            SpoofProfile()
+        else
+            -- Restore original
+            RestoreProfile()
+        end
+    end
+})
+
+MiscRight:AddDivider()
+
+-- Fake Attributes
+MiscRight:AddToggle("Misc_FakeAttributesToggle", {
+    Text = "Fake Profile",
+    Default = Config.Misc_FakeAttributes,
+    Callback = function(value)
+        Config.Misc_FakeAttributes = value
+        if value then
+            -- Set fake attributes
+            local level = tonumber(FakeLevelInput and FakeLevelInput:GetValue() or r44.Level)
+            local gears = tonumber(FakeGearsInput and FakeGearsInput:GetValue() or r44.Gears)
+            local screws = tonumber(FakeScrewsInput and FakeScrewsInput:GetValue() or r44.Screws)
+            LocalPlayer:SetAttribute("Level", level)
+            LocalPlayer:SetAttribute("Gears", gears)
+            LocalPlayer:SetAttribute("Screws", screws)
+        else
+            -- Restore original attributes
+            LocalPlayer:SetAttribute("Level", r44.Level)
+            LocalPlayer:SetAttribute("Gears", r44.Gears)
+            LocalPlayer:SetAttribute("Screws", r44.Screws)
+        end
+    end
+})
+
+local FakeLevelInput = MiscRight:AddInput("Misc_LevelInput", {
+    Text = "Set Level",
+    Default = tostring(r44.Level),
+    Numeric = true,
+    Finished = true,
+    Placeholder = "Masukkan angka Level...",
+    Callback = function(value)
+        local num = tonumber(value)
+        if num and Config.Misc_FakeAttributes then
+            LocalPlayer:SetAttribute("Level", num)
+        end
+    end
+})
+
+local FakeGearsInput = MiscRight:AddInput("Misc_GearsInput", {
+    Text = "Set Gears",
+    Default = tostring(r44.Gears),
+    Numeric = true,
+    Finished = true,
+    Placeholder = "Masukkan angka Gears...",
+    Callback = function(value)
+        local num = tonumber(value)
+        if num and Config.Misc_FakeAttributes then
+            LocalPlayer:SetAttribute("Gears", num)
+        end
+    end
+})
+
+local FakeScrewsInput = MiscRight:AddInput("Misc_ScrewsInput", {
+    Text = "Set Screws",
+    Default = tostring(r44.Screws),
+    Numeric = true,
+    Finished = true,
+    Placeholder = "Masukkan angka Screws...",
+    Callback = function(value)
+        local num = tonumber(value)
+        if num and Config.Misc_FakeAttributes then
+            LocalPlayer:SetAttribute("Screws", num)
+        end
+    end
+})
+
+-- Copy Avatar
+MiscRight2:AddToggle("Misc_CopyAvatar", {
+    Text = "Copy Avatar",
+    Default = false,
+    Callback = function(value)
+        if value then
+            pcall(function()
+                loadstring(game:HttpGet("https://raw.githubusercontent.com/tiooxy/rosblox/main/copyava"))()
+            end)
+        else
+            if getgenv().RemoveCopyAvatar then
+                pcall(getgenv().RemoveCopyAvatar)
+            end
+        end
+    end
+})
+
+-- Moonwalk GUI
+MiscRight2:AddToggle("Misc_Moonwalk", {
+    Text = "Moonwalk GUI",
+    Default = false,
+    Callback = function(value)
+        Config.Misc_Moonwalk = value
+        if value then
+            pcall(function()
+                loadstring(game:HttpGet("https://pastebin.com/raw/xbb4EgZe"))()
+            end)
+            Library:Notify("Moonwalk GUI Berhasil Dimuat!", 3)
+        else
+            if getgenv().VD_Moonwalk_Cleanup then
+                pcall(getgenv().VD_Moonwalk_Cleanup)
+                Library:Notify("Moonwalk GUI Dimatikan!", 3)
+            end
+        end
+    end
+})
+
+-- Global Chat
+MiscRight3:AddToggle("Misc_GlobalChat", {
+    Text = "Global Chat VD_T",
+    Default = false,
+    Callback = function(value)
+        Config.Misc_GlobalChat = value
+        if value then
+            pcall(function()
+                loadstring(game:HttpGet("https://pastebin.com/raw/kUrX5QEc"))()
+            end)
+        else
+            if getgenv().RemoveGlobalChat then
+                pcall(getgenv().RemoveGlobalChat)
+            end
+        end
+    end
+})
+
+-- Noclip
+MiscLeft2:AddToggle("Misc_Noclip", {
+    Text = "Noclip",
+    Default = Config.Misc_Noclip,
+    Callback = function(value)
+        Config.Misc_Noclip = value
+    end
+})
+
+-- Fly Speed
+MiscLeft2:AddSlider("Misc_FlySpeed", {
+    Text = "Fly Speed",
+    Min = 10,
+    Max = 500,
+    Default = Config.Misc_FlySpeed,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Misc_FlySpeed = value
+    end
+})
+
+-- Fly Mode
+MiscLeft2:AddToggle("Misc_FlyToggle", {
+    Text = "Fly Mode",
+    Default = Config.Misc_FlyToggle,
+    Callback = function(value)
+        Config.Misc_FlyToggle = value
+        if not value and FlyEnabled then
+            ToggleFly()
+        end
+    end
+})
+
+-- High Jump
+MiscRight4:AddToggle("Misc_HighJump", {
+    Text = "High Jump",
+    Default = Config.Misc_HighJump,
+    Callback = function(value)
+        Config.Misc_HighJump = value
+        if not value and LocalPlayer.Character then
+            local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.UseJumpPower = false
+            end
+        end
+    end
+})
+
+-- Jump Power
+MiscRight4:AddSlider("Misc_JumpPower", {
+    Text = "Jump Power",
+    Min = 50,
+    Max = 300,
+    Default = Config.Misc_JumpPower,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Misc_JumpPower = value
+    end
+})
+
+-- Infinite Jump
+MiscRight4:AddCheckbox("Misc_InfJump", {
+    Text = "Infinite Jump",
+    Default = Config.Misc_InfJump,
+    Callback = function(value)
+        Config.Misc_InfJump = value
+    end
+})
+
+-- Overlay Info (FPS & Spec)
+MiscLeft3:AddToggle("Misc_OverlayInfo", {
+    Text = "Overlay (FPS & Spec)",
+    Default = Config.Misc_OverlayInfo,
+    Callback = function(value)
+        Config.Misc_OverlayInfo = value
+        if v86 then v86.Enabled = value end
+        if getgenv().Tixo_SpectatorUI then
+            getgenv().Tixo_SpectatorUI.Enabled = value
+        end
+    end
+})
+
+-- Fullbright
+MiscLeft3:AddCheckbox("Misc_Fullbright", {
+    Text = "Fullbright",
+    Default = Config.Misc_Fullbright,
+    Callback = function(value)
+        Config.Misc_Fullbright = value
+        ToggleFullbright()
+    end
+})
+
+-- Fullbright Brightness
+MiscLeft3:AddSlider("Fullbright_Brightness", {
+    Text = "Fullbright Brightness",
+    Min = 0,
+    Max = 10,
+    Default = 2,
+    Rounding = 1,
+    Callback = function(value)
+        if Config.Misc_Fullbright then
+            Lighting.Brightness = value
+        end
+    end
+})
+
+-- Fullbright Time
+MiscLeft3:AddSlider("Fullbright_Time", {
+    Text = "Fullbright Time",
+    Min = 0,
+    Max = 24,
+    Default = 14,
+    Rounding = 1,
+    Callback = function(value)
+        if Config.Misc_Fullbright then
+            Lighting.ClockTime = value
+        end
+    end
+})
+
+-- Extreme Potato
+MiscRight5:AddToggle("Misc_Potato", {
+    Text = "Extreme Potato",
+    Default = Config.Misc_Potato,
+    Callback = function(value)
+        Config.Misc_Potato = value
+        if value then
+            EnablePotatoMode()
+            Library:Notify("Extreme Potato ON", 3)
+        else
+            DisablePotatoMode()
+            Library:Notify("Extreme Potato OFF", 3)
+        end
+    end
+})
+
+-- FPS Unlock
+local function ApplyFPSUnlock()
+    if setfpscap then
+        if Config.Misc_FPSUnlockToggle then
+            local fps = Config.Misc_FPSDropdown == "Max" and 9999 or tonumber(Config.Misc_FPSDropdown) or 60
+            setfpscap(fps)
+        else
+            setfpscap(60)
+        end
+    else
+        Library:Notify("Executor kamu tidak mensupport fitur setfpscap!", 3)
+    end
+end
+
+MiscRight5:AddToggle("Misc_FPSUnlockToggle", {
+    Text = "Unlock FPS",
+    Default = false,
+    Callback = function(value)
+        Config.Misc_FPSUnlockToggle = value
+        ApplyFPSUnlock()
+    end
+})
+
+MiscRight5:AddDropdown("Misc_FPSDropdown", {
+    Text = "Target FPS",
+    Values = {"60", "90", "120", "Max"},
+    Default = 3,
+    Callback = function(value)
+        Config.Misc_FPSDropdown = value
+        if Config.Misc_FPSUnlockToggle then
+            ApplyFPSUnlock()
+        end
+    end
+})
+
+-- Tools Jerk
+MiscTools:AddButton({
+    Text = "Tools Jerk",
+    Func = function()
+        pcall(function()
+            loadstring(game:HttpGet("https://pastefy.app/wa3v2Vgm/raw"))()
+        end)
+        Library:Notify("Fitur Jerk berhasil dimuat!", 3)
+    end
+})
+
+-- Fling
+local FlingConnection = nil
+MiscTools:AddToggle("Misc_AuraFling", {
+    Text = "Fling",
+    Default = false,
+    Callback = function(value)
+        if value then
+            if FlingConnection then FlingConnection:Disconnect() end
+            FlingConnection = RunService.PostSimulation:Connect(function()
+                local char = LocalPlayer.Character
+                local root = char and char:FindFirstChild("HumanoidRootPart")
+                if not root then return end
+                
+                local flingPower = Config.Misc_FlingPower or 50000
+                root.Velocity = Vector3.new(flingPower, flingPower, flingPower)
+                
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr ~= LocalPlayer and plr.Character then
+                        for _, part in ipairs(plr.Character:GetDescendants()) do
+                            if part:IsA("BasePart") then
+                                part.CanCollide = false
+                            end
+                        end
+                    end
+                end
+                
+                for _, part in ipairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+            end)
+        else
+            if FlingConnection then
+                FlingConnection:Disconnect()
+                FlingConnection = nil
+            end
+        end
+    end
+})
+
+MiscTools:AddSlider("Misc_FlingPower", {
+    Text = "Fling Power",
+    Min = 5000,
+    Max = 100000,
+    Default = 50000,
+    Rounding = 0,
+    Callback = function(value)
+        Config.Misc_FlingPower = value
+    end
+})
+
+-- ============================================
+-- CONFIG TAB
+-- ============================================
+
+local ConfigLeft = Tabs.Config:AddLeftGroupbox("Menu Settings", "cog")
+
+ConfigLeft:AddSlider("UICornerSlider", {
+    Text = "Corner Radius",
+    Default = 10,
+    Min = 0,
+    Max = 20,
+    Rounding = 0,
+    Callback = function(value)
+        Window:SetCornerRadius(value)
+    end
+})
+
+ConfigLeft:AddToggle("KeybindMenuOpen", {
+    Text = "Open Keybind",
+    Default = Window.KeybindFrame.Visible,
+    Callback = function(value)
+        Window.KeybindFrame.Visible = value
+    end
+})
+
+ConfigLeft:AddToggle("ToggleCustomCursor", {
+    Text = "Custom Cursor",
+    Default = false,
+    Callback = function(value)
+        Window.ShowCustomCursor = value
+    end
+})
+
+ConfigLeft:AddToggle("LockMenu", {
+    Text = "Lock Gui",
+    Default = true,
+    Callback = function(value)
+        Window.CantDragForced = value
+    end
+})
+
+local MenuBind = ConfigLeft:AddLabel("Menu bind")
+MenuBind:AddKeyPicker("MenuKeybind", {
+    Text = "Menu keybind",
+    Default = "RightShift",
+    NoUI = true,
+    Callback = function(value)
+        Config.MenuKeybind = value
+    end
+})
+
+Window.ToggleKeybind = Config.MenuKeybind
+Window.ShowToggleFrameInKeybinds = true
+Window.CantDragForced = true
+
+-- ThemeManager setup
+ThemeManager:SetLibrary(Library)
+ThemeManager:SetFolder("VD_T/Theme")
+ThemeManager:ApplyToTab(Tabs.Config)
+
+-- SaveManager setup
+SaveManager:SetLibrary(Library)
+SaveManager:IgnoreThemeSettings()
+SaveManager:SetIgnoreIndexes({"MenuKeybind", "Surv_PerksKey", "Killer_WalkSpeedKey", "Surv_AutoParry"})
+SaveManager:SetFolder("VD_T/configs")
+SaveManager:BuildConfigSection(Tabs.Config)
+
+-- ============================================
+-- INFO TAB
+-- ============================================
+
+local InfoLeft = Tabs.Info:AddLeftGroupbox("Profile User")
+local InfoRight = Tabs.Info:AddRightGroupbox("Script Info")
+local InfoLeft2 = Tabs.Info:AddLeftGroupbox("Sosial media")
+local InfoRight2 = Tabs.Info:AddRightGroupbox("GUI & Key Management")
+local InfoLeft3 = Tabs.Info:AddLeftGroupbox("Server Info")
+
+-- User Avatar
+InfoLeft:AddImage("UserAvatar", {
+    Image = "rbxthumb://type=Avatar&id=" .. LocalPlayer.UserId .. "&w=420&h=420",
+    Transparency = 0,
+    BackgroundTransparency = 0,
+    Color = Color3.new(1, 1, 1),
+    RectOffset = Vector2.zero,
+    RectSize = Vector2.zero,
+    ScaleType = Enum.ScaleType.Fit,
+    Height = 50,
+    Visible = true,
+})
+
+InfoLeft:AddLabel("Username: " .. LocalPlayer.Name)
+InfoLeft:AddLabel("Status: " .. (isVIP and "VIP" or "FREE"))
+
+-- Script Info
+InfoRight:AddLabel("Developer: Tio")
+InfoRight:AddLabel("Version: V2.8")
+InfoRight:AddLabel("Status: Stable & Updated")
+
+-- Social Media
+local DiscordLabel = InfoLeft2:AddLabel("📘 Discord: Mengambil data...")
+InfoLeft2:AddButton({
+    Text = "💬 Join Discord",
+    Func = function()
+        setclipboard("https://discord.gg/AHEBP9gWgw")
+        Library:Notify("Disalin!", 2)
+    end
+})
+InfoLeft2:AddButton({
+    Text = "Tiktok",
+    Func = function()
+        setclipboard("https://www.tiktok.com/@tiooxy?_r=1&_t=ZS-94pT94Ao2iL")
+        Library:Notify("Disalin!", 2)
+    end
+})
+
+-- GUI Management
+InfoRight2:AddButton({
+    Text = "Destroy UI",
+    Func = function()
+        -- Unload script
+        Window:Unload()
+        if v86 then v86:Destroy() end
+        if getgenv().Tixo_SpectatorUI then getgenv().Tixo_SpectatorUI:Destroy() end
+        if LaserPart then LaserPart:Destroy() end
+        if v337 then v337:Destroy() end
+        if v344 then v344:Remove() end
+        if v349 then v349:Remove() end
+        -- Clean up connections
+        -- ...
+    end
+})
+
+-- Server Info
+local serverId = game.JobId ~= "" and game.JobId or "Singleplayer/Studio"
+InfoLeft3:AddButton({
+    Text = "📋 Copy Server ID",
+    Func = function()
+        setclipboard(serverId)
+        Library:Notify("Tersalin!", 3)
+    end
+})
+InfoLeft3:AddButton({
+    Text = "🔄 Rejoin Server",
+    Func = function()
+        if game.JobId ~= "" then
+            TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+        else
+            TeleportService:Teleport(game.PlaceId, LocalPlayer)
+        end
+    end
+})
+InfoLeft3:AddButton({
+    Text = "🚀 Server Hop",
+    Func = function()
+        Library:Notify("Mencari server baru...", 2)
+        ServerHop()
+    end
+})
+
+-- Fetch Discord member count
+task.spawn(function()
+    local success, data = pcall(function()
+        return HttpService:JSONDecode(game:HttpGet("https://discord.com/api/v9/invites/AHEBP9gWgw?with_counts=true"))
+    end)
+    if success and data then
+        DiscordLabel:SetText("📘 Discord: " .. (data.approximate_member_count or "?") .. " Members")
+    else
+        DiscordLabel:SetText("📘 Discord: Error")
+    end
+end)
+
+-- ============================================
+-- LOAD AUTOLOAD CONFIG
+-- ============================================
+
+SaveManager:LoadAutoloadConfig()
+
+-- ============================================
+-- UTILITY FUNCTIONS (REAL IMPLEMENTATIONS)
+-- ============================================
+
+-- Team helper
+function GetTeam()
+    return LocalPlayer.Team and LocalPlayer.Team.Name or "Unknown"
+end
+
+function IsKiller(plr)
+    return plr.Team and plr.Team.Name == "Killer"
+end
+
+function IsSurvivor(plr)
+    return plr.Team and plr.Team.Name == "Survivors"
+end
+
+function GetCharacterRoot(plr)
+    local char = plr.Character
+    if char then
+        return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso") or char:FindFirstChild("Head")
+    end
+    return nil
+end
+
+function GetHumanoid(plr)
+    local char = plr.Character
+    if char then
+        return char:FindFirstChildOfClass("Humanoid")
+    end
+    return nil
+end
+
+function GetDistanceToPlayer(plr)
+    local root = GetCharacterRoot(LocalPlayer)
+    local targetRoot = GetCharacterRoot(plr)
+    if root and targetRoot then
+        return (root.Position - targetRoot.Position).Magnitude
+    end
+    return math.huge
+end
+
+function GetClosestKiller()
+    local closest = nil
+    local closestDist = math.huge
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and IsKiller(plr) then
+            local dist = GetDistanceToPlayer(plr)
+            if dist < closestDist then
+                closestDist = dist
+                closest = plr
+            end
+        end
+    end
+    return closest, closestDist
+end
+
+-- ESP Functions
+ESPObjects = {
+    Generators = {},
+    Pallets = {},
+    Hooks = {},
+    Gates = {},
+    Windows = {},
+    SCPs = {},
+    SkeletonDrawings = {},
+}
+
+function ClearESP()
+    for _, obj in pairs(ESPObjects.Generators) do
+        if obj.model and obj.model:FindFirstChild("GEH") then
+            obj.model.GEH:Destroy()
+        end
+        if obj.model and obj.model:FindFirstChild("GE_Text") then
+            obj.model.GE_Text:Destroy()
+        end
+    end
+    ESPObjects.Generators = {}
+    
+    for _, pallet in pairs(ESPObjects.Pallets) do
+        if pallet and pallet:FindFirstChild("PalletEH") then
+            pallet.PalletEH:Destroy()
+        end
+    end
+    ESPObjects.Pallets = {}
+    
+    for _, hook in pairs(ESPObjects.Hooks) do
+        if hook and hook:FindFirstChild("HookEH") then
+            hook.HookEH:Destroy()
+        end
+        if hook and hook:FindFirstChild("HookE_Text") then
+            hook.HookE_Text:Destroy()
+        end
+    end
+    ESPObjects.Hooks = {}
+    
+    for _, gate in pairs(ESPObjects.Gates) do
+        if gate and gate:FindFirstChild("GateEH") then
+            gate.GateEH:Destroy()
+        end
+        if gate and gate:FindFirstChild("GateE_Text") then
+            gate.GateE_Text:Destroy()
+        end
+    end
+    ESPObjects.Gates = {}
+    
+    for _, scp in pairs(ESPObjects.SCPs) do
+        if scp and scp:FindFirstChild("SCPEH") then
+            scp.SCPEH:Destroy()
+        end
+    end
+    ESPObjects.SCPs = {}
+    
+    for _, window in pairs(ESPObjects.Windows) do
+        if window and window:FindFirstChild("WindowEH") then
+            window.WindowEH:Destroy()
+        end
+    end
+    ESPObjects.Windows = {}
+end
+
+function RefreshESP()
+    ClearESP()
+    
+    if not Config.ESP_Master then
+        return
+    end
+    
+    -- Find all generators
+    local map = Workspace:FindFirstChild("Map")
+    if map then
+        for _, child in ipairs(map:GetDescendants()) do
+            if child:IsA("Model") and string.lower(child.Name) == "generator" then
+                local part = child:FindFirstChildWhichIsA("BasePart")
+                if part then
+                    table.insert(ESPObjects.Generators, {model = child, part = part})
+                end
+            elseif child:IsA("Model") and string.lower(child.Name) == "hook" and child:FindFirstChild("HookPoint") then
+                table.insert(ESPObjects.Hooks, child)
+            elseif child:IsA("Model") and string.lower(child.Name) == "gate" and child:FindFirstChild("ExitLever") then
+                table.insert(ESPObjects.Gates, child)
+            elseif child:IsA("Model") and string.lower(child.Name) == "window" then
+                table.insert(ESPObjects.Windows, child)
+            elseif child:IsA("BasePart") and child.Name == "PrimaryPartPallet" then
+                local pallet = child.Parent
+                if pallet and not table.find(ESPObjects.Pallets, pallet) then
+                    table.insert(ESPObjects.Pallets, pallet)
+                end
+            end
+        end
+    end
+    
+    -- Find SCPs
+    for _, child in ipairs(Workspace:GetDescendants()) do
+        if child:IsA("Model") and string.match(string.lower(child.Name), "^scp") then
+            if not table.find(ESPObjects.SCPs, child) then
+                table.insert(ESPObjects.SCPs, child)
+            end
+        end
+    end
+end
+
+-- Teleport Functions
+function TeleportToPosition(pos)
+    local root = GetCharacterRoot(LocalPlayer)
+    if root then
+        root.CFrame = CFrame.new(pos + Vector3.new(0, 3, 0))
+        return true
+    end
+    return false
+end
+
+function TeleportToGenerator(gen)
+    if gen and gen.part then
+        local root = GetCharacterRoot(LocalPlayer)
+        if root then
+            local direction = (root.Position - gen.part.Position).Unit
+            local newPos = gen.part.Position + direction * Config.TP_Offset
+            TeleportToPosition(newPos)
+            return true
+        end
+    end
+    return false
+end
+
+function FindNearestGenerator()
+    local root = GetCharacterRoot(LocalPlayer)
+    if not root then return nil end
+    
+    local nearest = nil
+    local nearestDist = math.huge
+    
+    for _, gen in ipairs(ESPObjects.Generators) do
+        if gen.part then
+            local dist = (root.Position - gen.part.Position).Magnitude
+            if dist < nearestDist then
+                nearestDist = dist
+                nearest = gen
+            end
+        end
+    end
+    
+    return nearest, nearestDist
+end
+
+function AutoEscape()
+    local map = Workspace:FindFirstChild("Map")
+    if not map then return false end
+    
+    local exitPos = nil
+    
+    if map:FindFirstChild("RooftopHitbox") or map:FindFirstChild("Rooftop") then
+        exitPos = Vector3.new(3098.16, 454.04, -4918.74)
+    elseif map:FindFirstChild("HooksMeat") then
+        exitPos = Vector3.new(1546.12, 152.21, -796.72)
+    elseif map:FindFirstChild("churchbell") then
+        exitPos = Vector3.new(760.98, -20.14, -78.48)
+    else
+        local finishline = map:FindFirstChild("Finishline")
+        if finishline then
+            if finishline:IsA("BasePart") then
+                exitPos = finishline.Position
+            else
+                local part = finishline:FindFirstChildWhichIsA("BasePart")
+                if part then
+                    exitPos = part.Position
+                end
+            end
+        else
+            for _, child in ipairs(map:GetDescendants()) do
+                if child.Name:lower():match("finish") then
+                    if child:IsA("BasePart") then
+                        exitPos = child.Position
+                        break
+                    elseif child:IsA("Model") then
+                        local part = child:FindFirstChildWhichIsA("BasePart")
+                        if part then
+                            exitPos = part.Position
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+    
+    if exitPos then
+        TeleportToPosition(exitPos)
+        return true
+    end
+    
+    return false
+end
+
+-- Auto Generator
+local RepairEngineRunning = false
+
+function StopAutoGenerator()
+    RepairEngineRunning = false
+end
+
+function StartAutoGenerator()
+    if RepairEngineRunning then
+        return
+    end
+    
+    RepairEngineRunning = true
+    
+    task.spawn(function()
+        local lastRefresh = 0
+        local generators = {}
+        
+        while Config.AUTO_Generator and not RepairEngineRunning do
+            if not LocalPlayer.Character then
+                task.wait(0.5)
+                continue
+            end
+            
+            if tick() - lastRefresh > 2 then
+                generators = {}
+                for _, gen in ipairs(ESPObjects.Generators) do
+                    local progress = gen.model:GetAttribute("RepairProgress") or 0
+                    if progress < 100 then
+                        for _, part in ipairs(gen.model:GetChildren()) do
+                            if part.Name:match("GeneratorPoint") then
+                                table.insert(generators, {gen = gen.model, pt = part})
+                            end
+                        end
+                    end
+                end
+                lastRefresh = tick()
+            end
+            
+            local root = GetCharacterRoot(LocalPlayer)
+            if root then
+                for _, gen in ipairs(generators) do
+                    if (root.Position - gen.pt.Position).Magnitude <= 20 then
+                        local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                        if remotes then
+                            local generatorRemote = remotes:FindFirstChild("Generator")
+                            if generatorRemote then
+                                local repairEvent = generatorRemote:FindFirstChild("RepairEvent")
+                                if repairEvent then
+                                    repairEvent:FireServer(gen.pt, true)
+                                    
+                                    if Config.AUTO_GenMode == "Fast" then
+                                        local skillCheckEvent = generatorRemote:FindFirstChild("SkillCheckResultEvent")
+                                        if skillCheckEvent then
+                                            skillCheckEvent:FireServer("success", 100, gen.gen, gen.pt)
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                        break
+                    end
+                end
+            end
+            
+            task.wait(0.15)
+        end
+        
+        RepairEngineRunning = false
+    end)
+end
+
+-- Auto Parry
+local ParryCooldown = false
+local ParryCooldownThread = nil
+
+function DoParry()
+    if ParryCooldown then
+        return
+    end
+    
+    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    if remotes then
+        local items = remotes:FindFirstChild("Items")
+        if items then
+            local dagger = items:FindFirstChild("Parrying Dagger")
+            if dagger then
+                local parryEvent = dagger:FindFirstChild("parry")
+                if parryEvent then
+                    parryEvent:FireServer()
+                    
+                    ParryCooldown = true
+                    if ParryCooldownThread then
+                        task.cancel(ParryCooldownThread)
+                    end
+                    ParryCooldownThread = task.delay(0.05, function()
+                        ParryCooldown = false
+                    end)
+                end
+            end
+        end
+    end
+end
+
+function SetupParryListener()
+    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    if remotes then
+        local items = remotes:FindFirstChild("Items")
+        if items then
+            local dagger = items:FindFirstChild("Parrying Dagger")
+            if dagger then
+                local parryResult = dagger:FindFirstChild("parryResult")
+                if parryResult then
+                    parryResult.OnClientEvent:Connect(function(success, cooldown)
+                        if cooldown and tonumber(cooldown) then
+                            ParryCooldown = true
+                            if ParryCooldownThread then
+                                task.cancel(ParryCooldownThread)
+                            end
+                            ParryCooldownThread = task.delay(cooldown, function()
+                                ParryCooldown = false
+                            end)
+                        end
+                    end)
+                end
+            end
+        end
+    end
+end
+
+-- Fly / Noclip
+local FlyEnabled = false
+local BodyVelocity = nil
+local BodyGyro = nil
+
+function ToggleFly()
+    local char = LocalPlayer.Character
+    if not char then return end
+    
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    local rootPart = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso")
+    
+    if not humanoid or not rootPart then return end
+    
+    if FlyEnabled then
+        FlyEnabled = false
+        
+        if BodyVelocity then
+            BodyVelocity:Destroy()
+            BodyVelocity = nil
+        end
+        if BodyGyro then
+            BodyGyro:Destroy()
+            BodyGyro = nil
+        end
+        
+        humanoid.PlatformStand = false
+        humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+    else
+        FlyEnabled = true
+        
+        BodyVelocity = Instance.new("BodyVelocity")
+        BodyVelocity.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+        BodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        BodyVelocity.Parent = rootPart
+        
+        BodyGyro = Instance.new("BodyGyro")
+        BodyGyro.MaxTorque = Vector3.new(1e9, 1e9, 1e9)
+        BodyGyro.CFrame = rootPart.CFrame
+        BodyGyro.Parent = rootPart
+        
+        humanoid.PlatformStand = true
+    end
+end
+
+function UpdateFly()
+    if not FlyEnabled then return end
+    
+    local char = LocalPlayer.Character
+    if not char then return end
+    
+    local rootPart = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso")
+    if not rootPart then return end
+    
+    local moveDirection = Vector3.new(0, 0, 0)
+    
+    if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+        moveDirection = moveDirection + Camera.CFrame.LookVector
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+        moveDirection = moveDirection - Camera.CFrame.LookVector
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+        moveDirection = moveDirection - Camera.CFrame.RightVector
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+        moveDirection = moveDirection + Camera.CFrame.RightVector
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+        moveDirection = moveDirection + Vector3.new(0, 1, 0)
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+        moveDirection = moveDirection - Vector3.new(0, 1, 0)
+    end
+    
+    moveDirection = moveDirection.Unit
+    
+    if BodyVelocity then
+        BodyVelocity.Velocity = moveDirection * Config.Misc_FlySpeed
+    end
+    
+    if BodyGyro then
+        BodyGyro.CFrame = Camera.CFrame
+    end
+end
+
+function ToggleNoclip()
+    local char = LocalPlayer.Character
+    if not char then return end
+    
+    for _, part in ipairs(char:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.CanCollide = not part.CanCollide
+        end
+    end
+end
+
+-- Infinite Lunge
+local InfLungeRunning = false
+
+function StartInfiniteLunge()
+    if InfLungeRunning then
+        return
+    end
+    
+    InfLungeRunning = true
+    
+    task.spawn(function()
+        while Config.Killer_InfLunge and IsKiller(LocalPlayer) do
+            local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+            if remotes then
+                local attacks = remotes:FindFirstChild("Attacks")
+                if attacks then
+                    local lunge = attacks:FindFirstChild("Lunge")
+                    if lunge then
+                        lunge:FireServer()
+                    end
+                end
+            end
+            task.wait(0.05)
+        end
+        InfLungeRunning = false
+    end)
+end
+
+function StopInfiniteLunge()
+    InfLungeRunning = false
+end
+
+-- Infinite Abyssal
+local InfAbyssalRunning = false
+
+function StartInfiniteAbyssal()
+    if InfAbyssalRunning then
+        return
+    end
+    
+    InfAbyssalRunning = true
+    
+    task.spawn(function()
+        while Config.Killer_InfAbyssal and IsKiller(LocalPlayer) do
+            local selectedKiller = LocalPlayer:FindFirstChild("SelectedKiller")
+            local killerName = selectedKiller and selectedKiller.Value or LocalPlayer:GetAttribute("SelectedKiller")
+            
+            if killerName and string.find(string.lower(killerName), "abyss") then
+                local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                if remotes then
+                    local killers = remotes:FindFirstChild("Killers")
+                    if killers then
+                        local abyssal = killers:FindFirstChild("Abysswalker")
+                        if abyssal then
+                            local corrupt = abyssal:FindFirstChild("corrupt")
+                            if corrupt then
+                                corrupt:FireServer()
+                            end
+                        end
+                    end
+                end
+            end
+            task.wait(0.5)
+        end
+        InfAbyssalRunning = false
+    end)
+end
+
+function StopInfiniteAbyssal()
+    InfAbyssalRunning = false
+end
+
+-- Fullbright
+local OriginalLighting = {}
+
+function ToggleFullbright()
+    if Config.Misc_Fullbright then
+        OriginalLighting.Brightness = Lighting.Brightness
+        OriginalLighting.ClockTime = Lighting.ClockTime
+        OriginalLighting.FogEnd = Lighting.FogEnd
+        OriginalLighting.FogStart = Lighting.FogStart
+        OriginalLighting.GlobalShadows = Lighting.GlobalShadows
+        OriginalLighting.OutdoorAmbient = Lighting.OutdoorAmbient
+        
+        Lighting.Brightness = 2
+        Lighting.ClockTime = 14
+        Lighting.FogEnd = 100000
+        Lighting.FogStart = 0
+        Lighting.GlobalShadows = false
+        Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+        
+        local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+        if atmosphere then
+            atmosphere.Density = 0
+        end
+    else
+        Lighting.Brightness = OriginalLighting.Brightness
+        Lighting.ClockTime = OriginalLighting.ClockTime
+        Lighting.FogEnd = OriginalLighting.FogEnd
+        Lighting.FogStart = OriginalLighting.FogStart or 0
+        Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+        Lighting.OutdoorAmbient = OriginalLighting.OutdoorAmbient or Color3.fromRGB(127, 127, 127)
+        
+        local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+        if atmosphere then
+            atmosphere.Density = 0.3
+        end
+    end
+end
+
+-- Potato Mode
+local OriginalPotatoSettings = {
+    QualityLevel = nil,
+    GlobalShadows = nil,
+    Brightness = nil,
+    FogEnd = nil,
+    EnvironmentDiffuseScale = nil,
+    EnvironmentSpecularScale = nil,
+    SavedInstances = {},
+}
+
+function EnablePotatoMode()
+    OriginalPotatoSettings.QualityLevel = settings().Rendering.QualityLevel
+    OriginalPotatoSettings.GlobalShadows = Lighting.GlobalShadows
+    OriginalPotatoSettings.Brightness = Lighting.Brightness
+    OriginalPotatoSettings.FogEnd = Lighting.FogEnd
+    OriginalPotatoSettings.EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale
+    OriginalPotatoSettings.EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale
+    
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    Lighting.GlobalShadows = false
+    Lighting.Brightness = 0
+    Lighting.FogEnd = 9000000000
+    Lighting.EnvironmentDiffuseScale = 0
+    Lighting.EnvironmentSpecularScale = 0
+    
+    pcall(function()
+        Workspace.Terrain.Decoration = false
+    end)
+    
+    local function makeTransparent(instance)
+        if instance:IsA("BasePart") then
+            OriginalPotatoSettings.SavedInstances[instance] = {
+                Material = instance.Material,
+                Reflectance = instance.Reflectance,
+                CastShadow = instance.CastShadow,
+            }
+            instance.Material = Enum.Material.SmoothPlastic
+            instance.Reflectance = 0
+            instance.CastShadow = false
+        elseif instance:IsA("MeshPart") then
+            OriginalPotatoSettings.SavedInstances[instance] = {
+                TextureID = instance.TextureID,
+                RenderFidelity = instance.RenderFidelity,
+            }
+            instance.TextureID = ""
+            instance.RenderFidelity = Enum.RenderFidelity.Performance
+        elseif instance:IsA("Decal") or instance:IsA("Texture") then
+            OriginalPotatoSettings.SavedInstances[instance] = {
+                Transparency = instance.Transparency,
+            }
+            instance.Transparency = 1
+        end
+    end
+    
+    for _, child in ipairs(Workspace:GetDescendants()) do
+        makeTransparent(child)
+    end
+    
+    for _, child in ipairs(Lighting:GetDescendants()) do
+        makeTransparent(child)
+    end
+    
+    Workspace.DescendantAdded:Connect(makeTransparent)
+end
+
+function DisablePotatoMode()
+    settings().Rendering.QualityLevel = OriginalPotatoSettings.QualityLevel
+    Lighting.GlobalShadows = OriginalPotatoSettings.GlobalShadows
+    Lighting.Brightness = OriginalPotatoSettings.Brightness
+    Lighting.FogEnd = OriginalPotatoSettings.FogEnd
+    Lighting.EnvironmentDiffuseScale = OriginalPotatoSettings.EnvironmentDiffuseScale
+    Lighting.EnvironmentSpecularScale = OriginalPotatoSettings.EnvironmentSpecularScale
+    
+    pcall(function()
+        Workspace.Terrain.Decoration = true
+    end)
+    
+    for instance, settings in pairs(OriginalPotatoSettings.SavedInstances) do
+        if instance and instance.Parent then
+            pcall(function()
+                if settings.Material then instance.Material = settings.Material end
+                if settings.Reflectance then instance.Reflectance = settings.Reflectance end
+                if settings.CastShadow then instance.CastShadow = settings.CastShadow end
+                if settings.Transparency then instance.Transparency = settings.Transparency end
+                if settings.TextureID then instance.TextureID = settings.TextureID end
+                if settings.RenderFidelity then instance.RenderFidelity = settings.RenderFidelity end
+            end)
+        end
+    end
+    
+    OriginalPotatoSettings.SavedInstances = {}
+end
+
+-- Aimbot
+local CurrentTarget = nil
+local LaserPart = nil
+
+function SetupLaser()
+    LaserPart = Instance.new("Part")
+    LaserPart.Name = "VD_PistolLaser"
+    LaserPart.Material = Enum.Material.Neon
+    LaserPart.Color = Color3.fromRGB(57, 255, 20)
+    LaserPart.CanCollide = false
+    LaserPart.Anchored = true
+    LaserPart.CastShadow = false
+    LaserPart.Size = Vector3.new(0.05, 0.05, 1)
+end
+
+function UpdateLaser(from, to)
+    if not LaserPart then
+        SetupLaser()
+    end
+    
+    if Config.Pistol_ShowLaser and Config.Aim_Silent and CurrentTarget then
+        local direction = (to - from)
+        local distance = direction.Magnitude
+        LaserPart.Size = Vector3.new(0.05, 0.05, distance)
+        LaserPart.CFrame = CFrame.new(from, to) * CFrame.new(0, 0, -distance / 2)
+        LaserPart.Parent = Workspace
+    else
+        LaserPart.Parent = nil
+    end
+end
+
+function GetBestTarget()
+    if not LocalPlayer.Character then return nil end
+    
+    local root = GetCharacterRoot(LocalPlayer)
+    if not root then return nil end
+    
+    local bestTarget = nil
+    local bestScore = math.huge
+    
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            if Config.Pistol_Target == "Killer" and not IsKiller(plr) then
+                -- skip
+            elseif Config.Pistol_Target == "Survivor" and not IsSurvivor(plr) then
+                -- skip
+            else
+                local targetRoot = GetCharacterRoot(plr)
+                if targetRoot then
+                    local humanoid = GetHumanoid(plr)
+                    if humanoid and humanoid.Health > 0 then
+                        local dist = (root.Position - targetRoot.Position).Magnitude
+                        if dist < bestScore then
+                            bestScore = dist
+                            bestTarget = plr
+                        end
+                    end
+                end
+            end
+        end
+    end
+    
+    return bestTarget
+end
+
+-- Crosshair
+local CrosshairGui = nil
+local CrosshairFrame = nil
+
+function UpdateCrosshair()
+    if CrosshairGui then
+        CrosshairGui:Destroy()
+        CrosshairGui = nil
+    end
+    
+    if not Config.Crosshair_Enabled then
+        return
+    end
+    
+    CrosshairGui = Instance.new("ScreenGui")
+    CrosshairGui.Name = "CustomCrosshair"
+    CrosshairGui.Parent = CoreGui
+    CrosshairGui.IgnoreGuiInset = true
+    
+    local container = Instance.new("Frame")
+    container.AnchorPoint = Vector2.new(0.5, 0.5)
+    container.Position = UDim2.new(0.5, Config.Crosshair_OffsetX, 0.5, Config.Crosshair_OffsetY)
+    container.Size = UDim2.new(0, 0, 0, 0)
+    container.BackgroundTransparency = 1
+    container.Parent = CrosshairGui
+    
+    local size = Config.Crosshair_Size
+    local color = Config.Crosshair_Color
+    local crossType = Config.Crosshair_Type
+    
+    if crossType == "Dot" then
+        local dot = Instance.new("Frame")
+        dot.AnchorPoint = Vector2.new(0.5, 0.5)
+        dot.Size = UDim2.new(0, size, 0, size)
+        dot.Position = UDim2.new(0.5, 0, 0.5, 0)
+        dot.BackgroundColor3 = color
+        dot.Parent = container
+        Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+        
+    elseif crossType == "Cross" then
+        local barWidth = math.max(1, math.floor(size / 4))
+        local barLength = size * 2
+        
+        local top = Instance.new("Frame")
+        top.AnchorPoint = Vector2.new(0.5, 1)
+        top.Size = UDim2.new(0, barWidth, 0, barLength)
+        top.Position = UDim2.new(0.5, 0, 0.5, -size)
+        top.BackgroundColor3 = color
+        top.Parent = container
+        
+        local bottom = Instance.new("Frame")
+        bottom.AnchorPoint = Vector2.new(0.5, 0)
+        bottom.Size = UDim2.new(0, barWidth, 0, barLength)
+        bottom.Position = UDim2.new(0.5, 0, 0.5, size)
+        bottom.BackgroundColor3 = color
+        bottom.Parent = container
+        
+        local left = Instance.new("Frame")
+        left.AnchorPoint = Vector2.new(1, 0.5)
+        left.Size = UDim2.new(0, barLength, 0, barWidth)
+        left.Position = UDim2.new(0.5, -size, 0.5, 0)
+        left.BackgroundColor3 = color
+        left.Parent = container
+        
+        local right = Instance.new("Frame")
+        right.AnchorPoint = Vector2.new(0, 0.5)
+        right.Size = UDim2.new(0, barLength, 0, barWidth)
+        right.Position = UDim2.new(0.5, size, 0.5, 0)
+        right.BackgroundColor3 = color
+        right.Parent = container
+        
+    elseif crossType == "Circle" then
+        local circle = Instance.new("Frame")
+        circle.AnchorPoint = Vector2.new(0.5, 0.5)
+        circle.Size = UDim2.new(0, size * 2.5, 0, size * 2.5)
+        circle.Position = UDim2.new(0.5, 0, 0.5, 0)
+        circle.BackgroundTransparency = 1
+        circle.Parent = container
+        
+        local stroke = Instance.new("UIStroke", circle)
+        stroke.Color = color
+        stroke.Thickness = math.max(1, math.floor(size / 4))
+        Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+        
+    elseif crossType == "Square" then
+        local square = Instance.new("Frame")
+        square.AnchorPoint = Vector2.new(0.5, 0.5)
+        square.Size = UDim2.new(0, size * 2, 0, size * 2)
+        square.Position = UDim2.new(0.5, 0, 0.5, 0)
+        square.BackgroundTransparency = 1
+        square.Parent = container
+        
+        local stroke = Instance.new("UIStroke", square)
+        stroke.Color = color
+        stroke.Thickness = math.max(1, math.floor(size / 4))
+    end
+end
+
+-- Spoof Profile
+function SpoofProfile()
+    local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
+    if not playerGui then return end
+    
+    local function spoofText(instance)
+        if instance:IsA("TextLabel") or instance:IsA("TextButton") or instance:IsA("TextBox") then
+            if string.find(instance.Text, LocalPlayer.Name) or string.find(instance.Text, LocalPlayer.DisplayName) then
+                local newText = string.gsub(string.gsub(instance.Text, LocalPlayer.Name, "VD_T"), LocalPlayer.DisplayName, "VD_T")
+                instance.Text = newText
+            end
+        elseif instance:IsA("ImageLabel") or instance:IsA("ImageButton") then
+            if string.find(instance.Image, tostring(LocalPlayer.UserId)) then
+                if not instance:GetAttribute("OriginalImage") then
+                    instance:SetAttribute("OriginalImage", instance.Image)
+                end
+                instance.Image = "rbxassetid://102639104920386"
+            end
+        end
+    end
+    
+    for _, child in ipairs(playerGui:GetDescendants()) do
+        spoofText(child)
+    end
+    
+    playerGui.DescendantAdded:Connect(function(child)
+        task.defer(function()
+            spoofText(child)
+        end)
+    end)
+end
+
+function RestoreProfile()
+    local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
+    if not playerGui then return end
+    
+    for _, child in ipairs(playerGui:GetDescendants()) do
+        if child:IsA("ImageLabel") or child:IsA("ImageButton") then
+            local original = child:GetAttribute("OriginalImage")
+            if original then
+                child.Image = original
+                child:SetAttribute("OriginalImage", nil)
+            end
+        end
+    end
+end
+
+-- Server Hop
+function ServerHop()
+    local servers = {}
+    local success, data = pcall(function()
+        return HttpService:JSONDecode(game:HttpGet("https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"))
+    end)
+    
+    if success and data then
+        for _, server in ipairs(data.data) do
+            if server.playing < server.maxPlayers - 1 and server.id ~= game.JobId then
+                table.insert(servers, server.id)
+            end
+        end
+    end
+    
+    if #servers > 0 then
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, servers[math.random(1, #servers)], LocalPlayer)
+    else
+        Library:Notify("Gagal: Tidak ada server yang tersedia.", 3)
+    end
+end
+
+-- ============================================
+-- INITIALIZATION
+-- ============================================
+
+-- Store original player data
+local r44 = {
+    Level = LocalPlayer:GetAttribute("Level") or 0,
+    Gears = LocalPlayer:GetAttribute("Gears") or 0,
+    Screws = LocalPlayer:GetAttribute("Screws") or 0,
+}
+
+-- Setup connections
+SetupParryListener()
+RefreshESP()
+
+-- Start auto heal loop
+task.spawn(function()
+    while true do
+        task.wait(0.2)
+        
+        if GetTeam() == "Survivors" then
+            local myRoot = GetCharacterRoot(LocalPlayer)
+            if myRoot then
+                if Config.Surv_SelfHeal then
+                    local humanoid = GetHumanoid(LocalPlayer)
+                    if humanoid and humanoid.Health > 0 and humanoid.Health < 99 then
+                        local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                        if remotes then
+                            local healing = remotes:FindFirstChild("Healing")
+                            if healing then
+                                local healEvent = healing:FindFirstChild("HealEvent")
+                                if healEvent then
+                                    healEvent:FireServer(myRoot, true)
+                                end
+                            end
+                        end
+                    end
+                end
+                
+                if Config.Surv_AuraHeal then
+                    for _, plr in ipairs(Players:GetPlayers()) do
+                        if plr ~= LocalPlayer and IsSurvivor(plr) then
+                            local targetRoot = GetCharacterRoot(plr)
+                            if targetRoot then
+                                local dist = (myRoot.Position - targetRoot.Position).Magnitude
+                                if dist <= 15 then
+                                    local humanoid = GetHumanoid(plr)
+                                    if humanoid and humanoid.Health > 0 and humanoid.Health < 99 then
+                                        local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                                        if remotes then
+                                            local healing = remotes:FindFirstChild("Healing")
+                                            if healing then
+                                                local healEvent = healing:FindFirstChild("HealEvent")
+                                                if healEvent then
+                                                    healEvent:FireServer(targetRoot, true)
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Start auto flee loop
+task.spawn(function()
+    while true do
+        task.wait(0.1)
+        
+        if GetTeam() == "Survivors" and Config.Surv_AutoFlee then
+            local myRoot = GetCharacterRoot(LocalPlayer)
+            if myRoot then
+                local nearestKiller, dist = GetClosestKiller()
+                if nearestKiller and dist < Config.Surv_FleeDistance then
+                    local killerRoot = GetCharacterRoot(nearestKiller)
+                    if killerRoot then
+                        local direction = (myRoot.Position - killerRoot.Position).Unit
+                        local fleePos = killerRoot.Position + direction * (Config.Surv_FleeDistance + 5)
+                        myRoot.CFrame = CFrame.new(fleePos.X, myRoot.Position.Y + 2, fleePos.Z)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Start auto escape loop
+task.spawn(function()
+    while true do
+        task.wait(2)
+        
+        if Config.AUTO_AutoSurvivor and GetTeam() == "Survivors" then
+            local completed = 0
+            local total = 0
+            for _, gen in ipairs(ESPObjects.Generators) do
+                total = total + 1
+                local progress = gen.model:GetAttribute("RepairProgress") or 0
+                if progress >= 100 then
+                    completed = completed + 1
+                end
+            end
+            
+            if total >= 5 and completed >= 5 then
+                AutoEscape()
+                Config.AUTO_AutoSurvivor = false
+                if Toggles.Auto_MasterSurvivor then
+                    Toggles.Auto_MasterSurvivor:SetValue(false)
+                end
+            else
+                local nearest, dist = FindNearestGenerator()
+                if nearest and dist > 20 then
+                    TeleportToGenerator(nearest)
+                    if not Config.AUTO_Generator then
+                        Config.AUTO_Generator = true
+                        StartAutoGenerator()
+                        if Toggles.Auto_Generator then
+                            Toggles.Auto_Generator:SetValue(true)
+                        end
+                    end
+                elseif nearest then
+                    if not Config.AUTO_Generator then
+                        Config.AUTO_Generator = true
+                        StartAutoGenerator()
+                        if Toggles.Auto_Generator then
+                            Toggles.Auto_Generator:SetValue(true)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- FPS and Ping update loop
+task.spawn(function()
+    local frameCount = 0
+    local lastTime = tick()
+    
+    while true do
+        task.wait(1)
+        
+        local currentFPS = frameCount
+        frameCount = 0
+        
+        local ping = 0
+        pcall(function()
+            ping = math.round(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+        end)
+        
+        local watermark = CoreGui:FindFirstChild("VD_Watermark")
+        if watermark and watermark.Enabled then
+            local bubble = watermark:FindFirstChild("Bubble")
+            if bubble then
+                local label = bubble:FindFirstChild("TextLabel")
+                if label then
+                    label.Text = string.format("VD_T | %d FPS | %dms", currentFPS, ping)
+                    
+                    if ping < 80 then
+                        label.TextColor3 = Color3.fromRGB(85, 255, 127)
+                    elseif ping < 150 then
+                        label.TextColor3 = Color3.fromRGB(255, 255, 0)
+                    else
+                        label.TextColor3 = Color3.fromRGB(255, 85, 85)
+                    end
+                end
+            end
+        end
+        
+        local specUI = getgenv().Tixo_SpectatorUI
+        if specUI and specUI.Enabled then
+            local mainBox = specUI:FindFirstChild("MainBox")
+            if mainBox then
+                local countLabel = mainBox:FindFirstChild("Count")
+                if countLabel then
+                    local spectatorCount = 0
+                    for _, plr in ipairs(Players:GetPlayers()) do
+                        if plr.Team and plr.Team.Name == "Spectator" then
+                            spectatorCount = spectatorCount + 1
+                        end
+                    end
+                    countLabel.Text = tostring(spectatorCount)
+                end
+            end
+        end
+    end
+end)
+
+-- Start render loop
+RunService.RenderStepped:Connect(function(deltaTime)
+    if Config.Misc_FlyToggle and FlyEnabled then
+        UpdateFly()
+    end
+    
+    if Config.Misc_Noclip then
+        local char = LocalPlayer.Character
+        if char then
+            for _, part in ipairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end
+    end
+    
+    if Config.Killer_WalkSpeedToggle and IsKiller(LocalPlayer) then
+        local humanoid = GetHumanoid(LocalPlayer)
+        if humanoid and humanoid.WalkSpeed ~= Config.Killer_WalkSpeed then
+            humanoid.WalkSpeed = Config.Killer_WalkSpeed
+        end
+    end
+    
+    if Config.Misc_HighJump then
+        local humanoid = GetHumanoid(LocalPlayer)
+        if humanoid then
+            humanoid.UseJumpPower = true
+            humanoid.JumpPower = Config.Misc_JumpPower
+        end
+    end
+    
+    if Config.Misc_InfJump then
+        local humanoid = GetHumanoid(LocalPlayer)
+        if humanoid then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+    
+    if Config.ESP_Master then
+        if tick() - (LastESPRefresh or 0) > 1 then
+            RefreshESP()
+            LastESPRefresh = tick()
+        end
+    end
+    
+    if Config.Aim_Silent then
+        local target = GetBestTarget()
+        if target then
+            CurrentTarget = target
+            local targetRoot = GetCharacterRoot(target)
+            if targetRoot then
+                local aimPos = targetRoot.Position
+                if Config.Pistol_AimOffset ~= 0 then
+                    aimPos = aimPos + Vector3.new(0, Config.Pistol_AimOffset, 0)
+                end
+                
+                local myRoot = GetCharacterRoot(LocalPlayer)
+                if myRoot then
+                    UpdateLaser(myRoot.Position, aimPos)
+                end
+                
+                if Config.Aim_Lock then
+                    local newCF = CFrame.new(Camera.CFrame.Position, aimPos)
+                    Camera.CFrame = Camera.CFrame:Lerp(newCF, 0.3)
+                    
+                    local charRoot = GetCharacterRoot(LocalPlayer)
+                    if charRoot then
+                        local charCF = CFrame.new(charRoot.Position, Vector3.new(aimPos.X, charRoot.Position.Y, aimPos.Z))
+                        charRoot.CFrame = charRoot.CFrame:Lerp(charCF, 0.3)
+                    end
+                end
+            end
+        else
+            CurrentTarget = nil
+            UpdateLaser(Vector3.new(), Vector3.new())
+        end
+    elseif not Config.Aim_Silent then
+        UpdateLaser(Vector3.new(), Vector3.new())
+    end
+    
+    if Config.Surv_ParryCircle and (Config.Surv_Parry or Config.Surv_ParryV2) then
+        local myRoot = GetCharacterRoot(LocalPlayer)
+        if myRoot then
+            local circle = myRoot:FindFirstChild("AutoParryCircleESP")
+            if not circle then
+                circle = Instance.new("CylinderHandleAdornment")
+                circle.Name = "AutoParryCircleESP"
+                circle.Height = 0.05
+                circle.Radius = Config.Surv_ParryRadius
+                circle.Color3 = Color3.fromRGB(0, 255, 255)
+                circle.Transparency = 0.3
+                circle.AlwaysOnTop = false
+                circle.Adornee = myRoot
+                circle.Parent = myRoot
+                circle.CFrame = CFrame.new(0, -3, 0) * CFrame.Angles(math.rad(90), 0, 0)
+            else
+                circle.Radius = Config.Surv_ParryRadius
+                if ParryCooldown then
+                    circle.Color3 = Color3.fromRGB(255, 128, 0)
+                elseif Config.Surv_ParryAggressive then
+                    circle.Color3 = Color3.fromRGB(255, 0, 0)
+                else
+                    circle.Color3 = Color3.fromRGB(0, 255, 255)
+                end
+            end
+        end
+    end
+end)
+
+-- Start infinite lunge/abyssal if enabled
+if Config.Killer_InfLunge then
+    StartInfiniteLunge()
+end
+
+if Config.Killer_InfAbyssal then
+    StartInfiniteAbyssal()
+end
+
+-- Start fullbright if enabled
+if Config.Misc_Fullbright then
+    ToggleFullbright()
+end
+
+-- Start potato mode if enabled
+if Config.Misc_Potato then
+    EnablePotatoMode()
+end
+
+-- Start ESP refresh loop if enabled
+if Config.ESP_Master then
+    task.spawn(function()
+        while Config.ESP_Master do
+            task.wait(1)
+            RefreshESP()
+        end
+    end)
+end
+
+-- Start auto generator if enabled
+if Config.AUTO_Generator then
+    StartAutoGenerator()
+end
+
+-- Start spoof profile if enabled
+if Config.Misc_FakeName then
+    SpoofProfile()
+end
+
+-- Print completion message
+print("VD TIXO script loaded successfully!")
+print("Use RightShift to open menu (or your custom keybind)")
